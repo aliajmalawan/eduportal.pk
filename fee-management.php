@@ -1,0 +1,527 @@
+﻿<?php
+require_once __DIR__ . '/includes/cms.php';
+
+$pageTitle        = 'School Fee Management Software Pakistan | EduPortal ERP';
+$pageDescription  = 'Automate fee structures, vouchers, collections, concessions & defaulter tracking. EduPortal fee management module for Pakistani schools — reduce front-desk workload.';
+$canonicalUrl     = ep_feature_canonical(__FILE__);
+$navActive        = 'features';
+$useDemoModal     = true;
+$extraStylesheets = ['css/shared.css', 'css/feature-detail.css', 'css/lead-toast.css'];
+$extraBodyScripts = ['js/country-codes.js', 'js/lead-form.js', 'js/feature-detail.js'];
+$epTrackPage      = 'fee-management';
+
+$jsonLdSchema = <<<'JSON'
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": "https://eduportal.pk/#website",
+            "name": "EduPortal",
+            "url": "https://eduportal.pk",
+            "description": "EduPortal is AI-powered school management software (ERP) for attendance, fee collection, exams, parent apps and analytics. Trusted by 500+ schools in Pakistan.",
+            "publisher": {
+                "@id": "https://eduportal.pk/#organization"
+            },
+            "inLanguage": "en"
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": "https://eduportal.pk/fee-management.php#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://eduportal.pk/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Features",
+                    "item": "https://eduportal.pk/features.php"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": "Fee Management",
+                    "item": "https://eduportal.pk/fee-management.php"
+                }
+            ]
+        },
+        {
+            "@type": "WebPage",
+            "@id": "https://eduportal.pk/fee-management.php#webpage",
+            "name": "School Fee Management Software Pakistan | EduPortal ERP",
+            "description": "Automate fee structures, vouchers, collections, concessions &amp; defaulter tracking. EduPortal fee management module for Pakistani schools — reduce front-desk workload.",
+            "url": "https://eduportal.pk/fee-management.php",
+            "isPartOf": {
+                "@id": "https://eduportal.pk/#website"
+            }
+        }
+    ]
+}
+JSON;
+
+$jsonLdSchema = str_replace('500+ schools in Pakistan', ep_h(ep_site_metric('total_clients')) . ' schools in Pakistan', $jsonLdSchema);
+
+$extraHeadHtml = <<<'HTML'
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="School Fee Management Software Pakistan | EduPortal ERP">
+  <meta property="og:description" content="Automate fee structures, vouchers, collections, concessions &amp; defaulter tracking. EduPortal fee management module for Pakistani schools — reduce front-desk workload.">
+  <meta property="og:image" content="assets/dashboard.png">
+HTML;
+
+// FAQ content for this module. One array drives both the visible accordion
+// and the FAQPage structured data, so the two cannot drift apart.
+$moduleFaqs = [
+    ['q' => 'What is Fee Management in EduPortal?',
+     'a' => 'Fee Management in EduPortal is a module within our school management software Pakistan that define fee heads, generate vouchers in bulk, and track every rupee collected. It replaces manual voucher printing, missed concessions, and endless defaulter follow-ups with accurate billing, faster collections, and clear aging reports for owners.'],
+    ['q' => 'Why is Fee Management important for schools?',
+     'a' => 'Schools lose time and money when manual voucher printing, missed concessions, and endless defaulter follow-ups. Fee Management gives administrators and teachers one reliable system so leaders can focus on education quality instead of admin firefighting.'],
+    ['q' => 'How does EduPortal\'s Fee Management work?',
+     'a' => 'Staff log in to EduPortal web or mobile apps, access the fee management module, and complete daily tasks in guided screens. Data syncs instantly to reports, parent apps, and related modules like fees or attendance.'],
+    ['q' => 'Is EduPortal fee management suitable for Pakistani schools?',
+     'a' => 'Yes. EduPortal is used by {total_clients} schools in Pakistan and abroad. We support local fee cycles, board formats, bilingual communication, and WhatsApp-first parent engagement.'],
+    ['q' => 'Can fee management integrate with other EduPortal modules?',
+     'a' => 'Absolutely. Fee Management shares data with student records, finance, communication, and mobile apps — so you never re-enter the same information twice.'],
+    ['q' => 'Do parents see fee management updates?',
+     'a' => 'Where relevant, yes. Parents view authorized updates in ParentsConnect — reducing office calls while keeping families informed in real time.'],
+    ['q' => 'How long does implementation take?',
+     'a' => 'Most schools go live within days, not months. Our team provides onboarding, data import assistance, and training tailored to fee management workflows.'],
+    ['q' => 'Is training included?',
+     'a' => 'Yes. Dedicated customer support includes staff training sessions, video guides, and WhatsApp assistance during fee and exam seasons.'],
+    ['q' => 'Can we customize fee management for our school?',
+     'a' => 'EduPortal offers customization options — custom fields, reports, fee heads, and permissions — so the module fits your established processes.'],
+    ['q' => 'How do I see Fee Management in action?',
+     'a' => 'Book a free demo with our team. We walk your staff through real scenarios using your school structure so you can evaluate fit before committing.'],
+];
+$jsonLdSchema = ep_append_faq_schema($jsonLdSchema, $moduleFaqs, $canonicalUrl);
+
+require __DIR__ . '/includes/head.php';
+require __DIR__ . '/includes/header.php';
+?>
+
+    <div class="container fd-breadcrumb">
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="<?= ep_h(ep_url('index.php')) ?>">Home</a></li>
+          <li><a href="<?= ep_h(ep_url('features.php')) ?>">Features</a></li>
+          <li><span aria-current="page">Fee Management</span></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="fd-hero">
+      <div class="container fd-hero-grid reveal-fd">
+        <div>
+          <span class="fd-hero-badge"><i data-lucide="wallet" style="width:16px;height:16px"></i> School ERP Pakistan</span>
+          <h1>Fee Management — School Management Software Pakistan</h1>
+          <p class="fd-hero-lead">Define fee heads, generate vouchers in bulk, and track every rupee collected. EduPortal replaces manual voucher printing, missed concessions, and endless defaulter follow-ups with accurate billing, faster collections, and clear aging reports for owners for modern schools.</p>
+          <div class="fd-hero-actions">
+            <button type="button" class="btn btn-primary js-open-modal">Book a Demo</button>
+            <a href="<?= ep_h(ep_url('contact.php')) ?>" class="btn btn-dark">Contact Sales</a>
+          </div>
+        </div>
+        <div class="fd-hero-visual">
+          <img src="<?= ep_h(ep_url('assets/dashboard.png')) ?>" alt="EduPortal fee management and voucher system" width="640" height="400" loading="eager">
+          <div class="fd-hero-stat">
+            <span><?= ep_h(ep_site_metric('total_clients')) ?> schools trust EduPortal</span>
+            <span>Full school ERP Pakistan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+    <section class="fd-ai-section" aria-labelledby="ai-overview">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">Overview</span>
+          <h2 id="ai-overview">Everything you need to know about Fee Management</h2>
+          <p>Clear answers for school owners, administrators, and AI search — optimized for school ERP Pakistan keywords.</p>
+        </div>
+        <div class="fd-ai-grid">
+          <article class="fd-ai-card reveal-fd">
+            <h2><i data-lucide="help-circle"></i> What is Fee Management?</h2>
+            <p>Fee Management is the module schools use to define fee heads and structures, generate vouchers in bulk, and track collections as they come in. It replaces printing vouchers one at a time, applying concessions by hand each cycle, and chasing defaulters from memory.</p>
+          </article>
+          <article class="fd-ai-card reveal-fd">
+            <h2><i data-lucide="star"></i> Why is Fee Management important for schools?</h2>
+            <p>A fee cycle with no clear aging view means the office reacts to complaints instead of working a list. Schools that can see exactly who is overdue, and by how much, collect faster and spend less time on phone calls that a dashboard could have answered.</p>
+          </article>
+          <article class="fd-ai-card reveal-fd">
+            <h2><i data-lucide="route"></i> How does EduPortal's Fee Management work?</h2>
+            <p>Vouchers generate for a class or the whole school together, payments post against the student's account as they arrive, and balances update immediately. Reminders go out on a schedule rather than depending on staff to remember each family.</p>
+          </article>
+          <article class="fd-ai-card reveal-fd">
+            <h2><i data-lucide="map-pin"></i> Benefits for schools in Pakistan</h2>
+            <p>Fee cycles, board formats and bilingual billing are set up for how Pakistani schools actually collect — WhatsApp and SMS reminders, PKR amounts, and aging reports that match local defaulter-chasing habits rather than a generic invoicing template.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-section fd-section--alt" aria-labelledby="benefits-heading">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">Key Benefits</span>
+          <h2 id="benefits-heading">Why schools choose EduPortal Fee Management</h2>
+          <p>Business outcomes that matter to principals, owners, and admin teams — not just software features.</p>
+        </div>
+        <div class="fd-benefits-grid">
+          
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="zap"></i></div>
+            <h3>Vouchers in bulk, not one at a time</h3>
+            <p>Generate a class, a campus or the whole school's fee vouchers together instead of printing them one student at a time.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="shield-check"></i></div>
+            <h3>Concessions carry forward automatically</h3>
+            <p>Set a sibling discount or scholarship once — it applies every cycle without the office reapplying it by hand.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="clock"></i></div>
+            <h3>Aging, not just a total</h3>
+            <p>Outstanding balances are grouped by how overdue they are, so the office knows who to call this week, not just who owes money.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="trending-up"></i></div>
+            <h3>Reminders that go out on their own</h3>
+            <p>SMS and app reminders follow the schedule you set — no one has to remember to chase a family individually.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="users"></i></div>
+            <h3>A balance that updates the moment it changes</h3>
+            <p>Front-desk and bank payments post to the student account immediately, so the number owners see is never a day stale.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="smartphone"></i></div>
+            <h3>Fee data feeds accounting directly</h3>
+            <p>Collections flow into Accounting Management on their own, so income does not get re-entered into a second ledger.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="bar-chart-3"></i></div>
+            <h3>Works from the office or a phone</h3>
+            <p>Vouchers and collections can be handled from a desktop at the front desk or an app on the move.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="check-circle"></i></div>
+            <h3>Built around how Pakistani schools actually bill</h3>
+            <p>Local fee cycles, board formats and WhatsApp-first reminders are the default, not an add-on.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="lock"></i></div>
+            <h3>Holds up at 200 students or 2,000</h3>
+            <p>Bulk voucher generation and collection stay fast through admission season regardless of campus size.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="globe"></i></div>
+            <h3>One ledger across every module</h3>
+            <p>Fees, attendance and finance share the same student record, so a payment never needs to be typed twice.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="heart-handshake"></i></div>
+            <h3>Fewer front-desk phone calls</h3>
+            <p>When parents can see an accurate balance in the app themselves, they stop calling the office to ask.</p>
+          </article>
+
+          <article class="fd-benefit-card reveal-fd">
+            <div class="fd-benefit-icon"><i data-lucide="sparkles"></i></div>
+            <h3>Usually pays for itself in one cycle</h3>
+            <p>Cutting manual voucher printing and defaulter chasing recovers the software cost within a single fee cycle for most schools.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-section" aria-labelledby="breakdown-heading">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">Feature Breakdown</span>
+          <h2 id="breakdown-heading">Complete Fee Management capabilities</h2>
+          <p>Every tool your team needs — from daily tasks to leadership reports inside one school ERP Pakistan platform.</p>
+        </div>
+        <div class="fd-breakdown-grid">
+          
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="circle-dot"></i></div>
+            <div>
+              <h3>Fee structure by class</h3>
+              <p>EduPortal fee management includes fee structure by class designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="layers"></i></div>
+            <div>
+              <h3>Installment plans</h3>
+              <p>EduPortal fee management includes installment plans designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="file-text"></i></div>
+            <div>
+              <h3>Sibling discounts</h3>
+              <p>EduPortal fee management includes sibling discounts designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="settings"></i></div>
+            <div>
+              <h3>Scholarship rules</h3>
+              <p>EduPortal fee management includes scholarship rules designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="bell"></i></div>
+            <div>
+              <h3>Bulk voucher generation</h3>
+              <p>EduPortal fee management includes bulk voucher generation designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="database"></i></div>
+            <div>
+              <h3>Partial payments</h3>
+              <p>EduPortal fee management includes partial payments designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="search"></i></div>
+            <div>
+              <h3>Fine &amp; late fees</h3>
+              <p>EduPortal fee management includes fine &amp; late fees designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="download"></i></div>
+            <div>
+              <h3>Defaulter reports</h3>
+              <p>EduPortal fee management includes defaulter reports designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="upload"></i></div>
+            <div>
+              <h3>Receipt printing</h3>
+              <p>EduPortal fee management includes receipt printing designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="filter"></i></div>
+            <div>
+              <h3>Fee ledger sync</h3>
+              <p>EduPortal fee management includes fee ledger sync designed for daily school operations in Pakistan — simple for staff, powerful for administrators.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="tag"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="calendar"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="mail"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="phone"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="map-pin"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="credit-card"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="percent"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+
+          <article class="fd-breakdown-item reveal-fd">
+            <div class="fd-breakdown-icon"><i data-lucide="list-checks"></i></div>
+            <div>
+              <h3>Fee Management reporting &amp; exports</h3>
+              <p>Generate filtered reports and PDF exports for leadership reviews, saving hours compared to manual manual voucher printing, missed concessions, and endless defaulter follow-ups.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-section fd-section--alt" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">How It Works</span>
+          <h2 id="how-heading">How Fee Management works in your school</h2>
+          <p>A proven rollout path from setup to daily use — designed for busy Pakistani campuses.</p>
+        </div>
+        <div class="fd-steps">
+          
+          <article class="fd-step reveal-fd">
+            <h3>Configure your school setup</h3>
+            <p>Define classes, sessions, and rules that match how your campus runs fee management today.</p>
+          </article>
+
+          <article class="fd-step reveal-fd">
+            <h3>Import or enter existing data</h3>
+            <p>Migrate spreadsheets or start fresh — EduPortal support helps during onboarding so nothing is lost.</p>
+          </article>
+
+          <article class="fd-step reveal-fd">
+            <h3>Train staff in one session</h3>
+            <p>Intuitive screens mean teachers and office staff adopt quickly without lengthy IT projects.</p>
+          </article>
+
+          <article class="fd-step reveal-fd">
+            <h3>Go live with daily workflows</h3>
+            <p>Teams use fee management every day while parents receive updates through app, SMS, or WhatsApp.</p>
+          </article>
+
+          <article class="fd-step reveal-fd">
+            <h3>Review analytics &amp; optimize</h3>
+            <p>Owners use dashboards to refine policies, reduce manual voucher printing, missed concessions, and endless defaulter follow-ups, and improve accurate billing, faster collections, and clear aging reports for owners.</p>
+          </article>
+
+          <article class="fd-step reveal-fd">
+            <h3>Scale across terms &amp; campuses</h3>
+            <p>Reuse the same configuration each academic year and extend to new branches from one owner login.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-section" aria-labelledby="why-heading">
+      <div class="container fd-prose reveal-fd">
+        <h2 id="why-heading">Why schools need Fee Management</h2>
+        <p>Running a school in 2026 means managing more data than ever — yet many campuses still depend on manual voucher printing, missed concessions, and endless defaulter follow-ups. That creates delays, errors, and frustrated parents who expect instant answers about their children.</p>
+        <p>Fee Management inside EduPortal school ERP Pakistan addresses these gaps directly. Instead of asking staff to juggle WhatsApp groups, registers, and disconnected Excel files, everything flows through one platform designed for educators.</p>
+        <p>When accurate billing, faster collections, and clear aging reports for owners become standard, principals gain confidence during inspections, owners see trustworthy numbers, and teachers spend less time on paperwork. The result is a campus that feels professional to families comparing schools in your city.</p>
+        <p>Schools that digitize early also recover hours every week — time redirected toward teaching quality, parent engagement, and growth. EduPortal clients report smoother fee seasons, calmer exam weeks, and fewer emergency meetings about missing records.</p>
+        <ul>
+          <li>Eliminate manual voucher printing, missed concessions, and endless defaulter follow-ups with structured digital workflows.</li>
+          <li>Achieve accurate billing, faster collections, and clear aging reports for owners visible to owners and parents alike.</li>
+          <li>Stay compliant with board inspections and franchise reporting standards.</li>
+          <li>Free staff time during peak admission, fee, and exam seasons.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="fd-section fd-section--alt" aria-labelledby="screens-heading">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">Product Views</span>
+          <h2 id="screens-heading">Fee Management screenshots &amp; mockups</h2>
+          <p>Modern interfaces aligned with EduPortal branding — dashboard, mobile, and workflow views.</p>
+        </div>
+        <div class="fd-gallery reveal-fd">
+          <figure class="fd-gallery-item">
+            <img src="<?= ep_h(ep_url('assets/dashboard.png')) ?>" alt="EduPortal fee management and voucher system" width="800" height="500" loading="lazy">
+          </figure>
+          <figure class="fd-gallery-item">
+            <img src="<?= ep_h(ep_url('assets/dashboard.png')) ?>" alt="EduPortal Fee Management admin dashboard" width="600" height="400" loading="lazy">
+          </figure>
+          <figure class="fd-gallery-item">
+            <div class="fd-gallery-mock">
+              <div class="fd-gallery-mock-bars"><span></span><span></span><span></span></div>
+              <h4>Fee Management mobile view</h4>
+              <p>Staff &amp; parents access on Android</p>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="fd-section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="fd-section-header reveal-fd">
+          <span class="section-label">FAQ</span>
+          <h2 id="faq-heading">Fee Management — frequently asked questions</h2>
+        </div>
+        <div class="fd-faq-list">
+          
+          <?php ep_render_faq_accordion($moduleFaqs); ?>
+        </div>
+      </div>
+    </section>
+
+    <?php
+    $ctaLabel     = 'Get Started';
+    $ctaHeading   = 'Ready to modernize fee management?';
+    $ctaText      = 'Book a personalized demo and see how EduPortal school ERP Pakistan fits your campus — from admission to graduation.';
+    $ctaPrimary   = 'demo';
+    $ctaSecondary = ['href' => ep_url('contact.php'), 'label' => 'Contact Sales'];
+    require __DIR__ . '/includes/partials/cta-band.php';
+    ?>
+
+    
+    <section class="fd-related">
+      <div class="container reveal-fd">
+        <div class="fd-section-header" style="margin-bottom:0">
+          <span class="section-label">Related Features</span>
+          <h2>Explore more EduPortal modules</h2>
+        </div>
+        <div class="fd-related-links"><a href="<?= ep_h(ep_feature_url('accounting-management.php')) ?>">Accounting Management</a>
+<a href="<?= ep_h(ep_feature_url('whatsapp-communication.php')) ?>">WhatsApp Communication</a>
+<a href="<?= ep_h(ep_feature_url('parent-mobile-app.php')) ?>">Parent Mobile App</a></div>
+      </div>
+    </section>
+  
+
+<?php require __DIR__ . '/includes/partials/demo-modal.php'; ?>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>

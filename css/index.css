@@ -1,0 +1,3614 @@
+/* CSS variables now come from css/shared.css, loaded on index.php right
+   before this file — kept in sync there rather than duplicated here. */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { text-decoration: none; color: inherit; transition: color var(--transition); }
+    ul { list-style: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ========== Buttons ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border-radius: 999px;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255,140,0,.35);
+    }
+    .btn-primary:hover {
+      background: var(--color-primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,140,0,.45);
+    }
+    .btn-ghost {
+      color: var(--color-text);
+      font-weight: 500;
+    }
+    .btn-ghost:hover { color: var(--color-primary); }
+    .btn-outline {
+      border: 1.5px solid var(--color-border);
+      background: #fff;
+      color: var(--color-text);
+    }
+    .btn-outline:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .btn-lg { padding: 0.875rem 1.75rem; font-size: 1rem; }
+    .btn-dark {
+      background: #1a1a1a;
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.65rem 1.35rem;
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+    .btn-dark:hover {
+      background: #333;
+      transform: translateY(-1px);
+    }
+
+    /* ========== Section utilities ========== */
+/* superseded by the hierarchy system in shared.css (single source) */
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+/* superseded by the hierarchy system in shared.css (single source) */
+/* superseded by the hierarchy system in shared.css (single source) */
+/* superseded by the hierarchy system in shared.css (single source) */
+/* superseded by the hierarchy system in shared.css (single source) */
+
+    /* ========== Navbar ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+      transition: background var(--transition), box-shadow var(--transition), padding var(--transition);
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,.92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+      padding: 0.65rem 0;
+    }
+    .navbar:has(.mobile-menu.open) {
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--color-text);
+    }
+    .logo-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .logo-text { font-weight: 800; font-size: 1.25rem; }
+    .nav-chevron { width: 14px; height: 14px; vertical-align: -2px; margin-left: 2px; opacity: 0.5; }
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 2rem;
+    }
+    .nav-links a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-actions {
+      display: none;
+      align-items: center;
+      gap: 1rem;
+    }
+    .nav-toggle {
+      display: flex;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--color-text);
+    }
+    .nav-toggle:hover { background: var(--color-bg-alt); }
+    @media (min-width: 992px) {
+      .nav-links, .nav-actions { display: flex; }
+      .nav-toggle { display: none; }
+    }
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      top: 60px;
+      background: #fff;
+      padding: 1.5rem;
+      z-index: 999;
+      transform: translateX(100%);
+      transition: transform var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu a {
+      padding: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+    }
+    .mobile-menu a:hover { background: var(--color-bg-alt); }
+    .mobile-menu .btn { margin-top: 1rem; width: 100%; }
+
+    /* ========== Hero ========== */
+
+    /* ==========================================================
+       SIGNATURE HERO (Step 5)
+
+       Composition: asymmetric split — message left, product right —
+       instead of a centred stack with the product below the fold.
+       The product is the motivated light source, so the stage is lit
+       from behind it (warm, upper right) with a cool spill opposite.
+       Ground stays light: the fixed navbar is transparent until it
+       scrolls, so a dark hero would leave the nav links unreadable
+       until the visitor scrolls past it.
+       ========================================================== */
+    .hero {
+      position: relative;
+      padding: 6.5rem 0 0;
+      overflow: hidden;
+      background:
+        radial-gradient(70% 55% at 78% 22%, rgba(242,140,40,.13) 0%, transparent 62%),
+        radial-gradient(60% 50% at 8% 82%, rgba(45,74,99,.10) 0%, transparent 65%),
+        #fff;
+    }
+    /* Grain, so the two soft gradients above do not band on wide screens. */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .hero > .container { position: relative; z-index: 1; }
+    @media (min-width: 768px) { .hero { padding: 7.5rem 0 0; } }
+
+    .hero-stage {
+      position: relative;
+      max-width: none;
+      margin: 0 auto 2.5rem;
+      padding: 2rem 0 1rem;
+      text-align: center;
+      display: grid;
+      gap: 2.5rem;
+    }
+    /* Split at the desktop breakpoint. Left column is given the larger share:
+       the message has to win the first read, not the screenshot. */
+    @media (min-width: 992px) {
+      .hero-stage {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        /* start, not center. The copy column runs badge to social pill,
+           roughly 635px; the product screen is about 366px. Centring the
+           shorter one against the taller left 135px of empty ground above
+           it, so the screen floated low and unanchored while the headline
+           had nothing beside it. Top-aligning ties the two columns
+           together at the point the eye actually starts. */
+        align-items: start;
+        gap: 3.5rem;
+        text-align: left;
+        padding: 2.5rem 0 2rem;
+      }
+    }
+    .hero-copy { position: relative; z-index: 2; }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -.04em;
+      margin: 0 0 1rem;
+      text-wrap: balance;
+    }
+    /* The category is the subject of the sentence; the scope is the promise.
+       Accenting the second half lets the eye take both in one pass. */
+    .hero h1 em {
+      font-style: normal;
+      color: var(--flame-ink);
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.125rem);
+      color: var(--color-text-muted);
+      max-width: 54ch;
+      margin: 0 auto 1.5rem;
+      line-height: 1.65;
+    }
+    @media (min-width: 992px) { .hero-sub { margin-left: 0; margin-right: 0; } }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      justify-content: center;
+      align-items: center;
+    }
+    @media (min-width: 992px) { .hero-ctas { justify-content: flex-start; } }
+    .hero-ctas .btn i { width: 18px; height: 18px; }
+    .hero-cta-note {
+      flex-basis: 100%;
+      margin: .15rem 0 0;
+      font-size: .8125rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Module rail. This replaced six saturated floating icons that were
+       aria-hidden decoration: same visual interest, but it answers "what does
+       it actually do" in five words a principal recognises. */
+    /* Five pills measured 558px against a 565px copy column: the labels fit
+       but the gaps pushed them over, orphaning "Parent app" on its own row.
+    .hero-social { margin: 1.5rem 0 0; }
+
+    /* Social proof pill. Restored with the new composition: it sits inline
+       under the module rail, so it left-aligns with everything else on
+       desktop instead of centring on its own. */
+    .hero-social {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: .5rem 1rem .5rem .5rem;
+      background: rgba(255,255,255,.85);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      box-shadow: var(--plane-1);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .hero-avatars { display: flex; padding-left: .35rem; }
+    .hero-avatars span {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      margin-left: -10px;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+    }
+    .hero-avatars span:first-child { margin-left: 0; }
+    .hero-avatars span:nth-child(2) { background: linear-gradient(135deg, #fde68a, #f59e0b); }
+    .hero-avatars span:nth-child(3) { background: linear-gradient(135deg, #bfdbfe, #3b82f6); }
+    .hero-avatars span:nth-child(4) { background: linear-gradient(135deg, #fecdd3, #f43f5e); }
+    .hero-avatars span:nth-child(5) { background: linear-gradient(135deg, #bbf7d0, #22c55e); }
+    .hero-social-text { font-size: .8125rem; font-weight: 600; color: var(--color-text); }
+    .hero-rating {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .hero-stars { display: inline-flex; align-items: center; gap: 1px; }
+    .hero-stars i {
+      width: 14px;
+      height: 14px;
+      fill: var(--color-primary);
+      color: var(--color-primary);
+    }
+    /* Stars beyond the real rating: outlined, not filled, so a 4.6 never
+       reads as a 5.0. */
+    .hero-stars i.is-empty { fill: none; opacity: .5; }
+    .hero-rating-link,
+    .hero-rating-count { font-weight: 600; color: var(--color-text-muted); }
+    .hero-rating-link:hover { color: var(--color-primary); text-decoration: underline; }
+    /* :is(i, svg) because lucide swaps the <i> for an <svg>; targeting
+       only i left the icon at lucide's default 24px in plain ink, sitting
+       on a line of its own above the text on a phone. */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+    }
+    .hero-badge :is(i, svg) { width: 16px; height: 16px; flex: 0 0 auto; color: var(--color-primary); }
+    @media (min-width: 992px) { .hero-social { margin-bottom: 0; } }
+
+    /* Product column. Allowed to run slightly wider than its track so the
+       screen reads as a real object continuing past the layout, rather than a
+       thumbnail politely boxed inside it. */
+    .hero-dashboard {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 0 3rem;
+    }
+    /* The screen sits inside its column. It used to run wider than the column
+       (calc(100% + 7rem)) as a deliberate bleed, but in the split layout that
+       pushed it past the container and the right-hand column of the dashboard
+       was clipped by the viewport edge. */
+    @media (min-width: 992px) {
+      .hero-dashboard {
+        max-width: none;
+        width: 100%;
+        padding-bottom: 0;
+        /* The stage top-aligns its two columns; this drops the screen just
+           far enough to sit level with the headline rather than the badge
+           above it. Level with the badge reads as a mistake, level with the
+           h1 reads as a decision.
+
+           It belongs in this block and not beside the align-items rule:
+           .hero-dashboard's base rule sets `margin: 0 auto` further down
+           the file, and a margin-top declared earlier -- media query or not
+           -- simply loses to it on order. */
+        margin-top: 2.75rem;
+      }
+    }
+
+    /* Staged entrance: badge, headline, support, action, then the product —
+       the order the visitor reads in. House curve and --t-reveal; the global
+       prefers-reduced-motion guard in shared.css collapses all of it. */
+    .js .hero-badge,
+    .js .hero h1,
+    .js .hero-sub,
+    .js .hero-ctas,
+    .js .hero-social,
+    .js .hero-dashboard {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: heroLift var(--t-scene) var(--ease) forwards;
+    }
+    .js .hero-badge     { animation-delay: 40ms; }
+    .js .hero h1        { animation-delay: 100ms; }
+    .js .hero-sub       { animation-delay: 160ms; }
+    .js .hero-ctas      { animation-delay: 220ms; }
+    .js .hero-social    { animation-delay: 280ms; }
+    /* The product carries the LCP, so it lifts with the copy rather than
+       waiting behind a long stagger. */
+    .js .hero-dashboard { animation-delay: 140ms; }
+
+    @keyframes heroLift {
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js .hero-badge, .js .hero h1, .js .hero-sub, .js .hero-ctas,
+      .js .hero-social, .js .hero-dashboard {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+    /* The product screen is the motivated light source of the whole page:
+       plane 4, and the only element on the site permitted to glow. The warm
+       falloff is --glow, never white, and it is short (~90px) so it reads as
+       light coming off a screen rather than a decorative halo. */
+    .dashboard-mockup {
+      display: block;
+      position: relative;
+      /* Bezel: a thin light rim with the screen inset inside it, so the shot
+         reads as a device showing the product rather than an image dropped on
+         the page. */
+      padding: .5rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(150deg, rgba(255,255,255,.9), rgba(255,255,255,.55));
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-4);
+      line-height: 0;
+      cursor: pointer;
+      transition: box-shadow var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+    }
+    .dashboard-mockup:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 30px 80px rgba(8, 11, 15, .32), 0 0 80px -12px var(--glow);
+    }
+    .dashboard-mockup:hover .dashboard-play-btn {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .dashboard-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: calc(var(--radius-lg) - 6px);
+      border: 1px solid rgba(15, 23, 42, .07);
+    }
+    /* At full width:auto the image just shrinks uniformly with the viewport,
+       so object-fit never gets a chance to act — every KPI card's text goes
+       past reading size on a phone. Below 640px, cap the frame to a shorter
+       aspect ratio so it genuinely crops to the top stat-card row instead,
+       shown at a size that's still legible rather than the whole screen
+       shrunk down. Quality audit (STEP 16) finding, HIGH severity. */
+    @media (max-width: 640px) {
+      .dashboard-img { aspect-ratio: 2.7; height: auto; }
+    }
+    .dashboard-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.96);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+      z-index: 2;
+      transition: transform var(--transition);
+    }
+    .dashboard-play-btn i { width: 32px; height: 32px; margin-left: 4px; fill: currentColor; }
+    .play-pulse {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px solid rgba(242,140,40,.5);
+      animation: playPulse 2s var(--ease) infinite;
+    }
+    @keyframes playPulse {
+      0% { transform: scale(0.85); opacity: 1; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    /* Why :is(i, svg) and not just i, throughout this file's newer
+       blocks: lucide.createIcons() REPLACES each <i data-lucide> with
+       an <svg>, it does not fill it in. So an `i` selector matches
+       only until the icon library runs, and then stops -- which is
+       why an icon styled that way shows up at the svg's own 24px in
+       inherited black instead of the size and colour asked for here.
+       Matching both keeps the rule true before and after.
+
+       Note: the same applies to every other `i` selector on this
+       site. They were left alone deliberately -- correcting them all
+       changes icons on every page, which is a change to make on
+       purpose rather than in passing. */
+
+    /* ==========================================================
+       HERO PRODUCT SCREEN — ambient motion
+
+       Premium SaaS, not a games console: every value below is small
+       on purpose. The screen breathes (float + zoom), light spills
+       off it (glow), it leans a few pixels toward the pointer
+       (parallax), and three cards show the product working. Nothing
+       spins, flashes or bounces.
+
+       All of it is decoration over markup that is already complete,
+       and the global prefers-reduced-motion guard in shared.css
+       stops every animation here.
+       ========================================================== */
+
+    /* Light coming off the screen, extended from the hover-only glow
+       that was already here. Same warm --glow, never white, and it
+       sits behind the frame rather than around the whole column so it
+       still reads as screen spill. */
+    .hero-glow {
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      top: 52%;
+      width: 78%;
+      height: 62%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, var(--glow), transparent 72%);
+      filter: blur(46px);
+      opacity: .55;
+      pointer-events: none;
+      animation: heroGlow 11s var(--ease) infinite;
+    }
+    @keyframes heroGlow {
+      0%, 100% { opacity: .42; transform: translate(-50%, -50%) scale(1); }
+      50%      { opacity: .68; transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    /* One element, three motions that must not overwrite each other.
+       `transform` is left free for js/hero-live.js to write the
+       parallax offset into; the float and the zoom use the individual
+       `translate` and `scale` properties, which compose with it
+       instead of replacing it. Where those properties are not
+       supported the screen simply sits still. */
+    .hero-screen {
+      position: relative;
+      z-index: 1;
+      transform: translate3d(calc(var(--hero-px, 0) * 1px), calc(var(--hero-py, 0) * 1px), 0);
+      animation: heroFloat 9s var(--ease) infinite, heroZoom 24s var(--ease) infinite;
+      will-change: transform;
+    }
+    @keyframes heroFloat {
+      0%, 100% { translate: 0 0; }
+      50%      { translate: 0 -10px; }
+    }
+    @keyframes heroZoom {
+      0%, 100% { scale: 1; }
+      50%      { scale: 1.015; }
+    }
+    /* Pause the ambient loop while the pointer is on the screen: the
+       visitor is aiming at the play button, and a moving target is a
+       harder one to hit. */
+    .hero-screen:hover { animation-play-state: paused; }
+
+    /* Cards lifted off the screen. Decorative and never clickable —
+       the click underneath belongs to the demo video. */
+    .hero-live {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    /* Below the split layout the screen is too small to carry cards
+       over it without hiding the product itself. */
+    .hero-live { display: none; }
+    @media (min-width: 992px) { .hero-live { display: block; } }
+
+    .hero-live-card {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      padding: .7rem .85rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .94);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-3);
+      /* Parallax again, one notch deeper than the screen, so the cards
+         read as floating in front of it rather than stuck to it. */
+      transform: translate3d(calc(var(--hero-px, 0) * 1.9px), calc(var(--hero-py, 0) * 1.9px), 0);
+    }
+    .hero-live-label {
+      font-size: .6875rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      color: var(--color-text-muted);
+    }
+    .hero-live-value {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-live-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      font-size: .6875rem;
+      font-weight: 600;
+      color: var(--ok);
+    }
+    .hero-live-trend :is(i, svg) { width: 13px; height: 13px; }
+    .hero-live-foot { font-size: .6875rem; color: var(--color-text-muted); }
+    .hero-live-foot b { color: var(--color-text); }
+
+    .hero-live-card--stat  { left: -3%;  top: 16%;  width: 11.5rem; }
+    .hero-live-card--chart { right: -4%; bottom: 12%; width: 11rem; }
+
+    /* Bars grow from the baseline on arrival, then js/hero-live.js
+       transitions --h to new values every few seconds. The heights are
+       plausible weekly attendance, not noise. */
+    .hero-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: .3rem;
+      height: 42px;
+    }
+    .hero-bars span {
+      flex: 1;
+      height: var(--h);
+      min-height: 4px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--color-primary), rgba(242, 140, 40, .45));
+      transform-origin: bottom;
+      animation: heroBar 620ms var(--ease) backwards;
+      transition: height 900ms var(--ease);
+    }
+    .hero-bars span:nth-child(1) { animation-delay: 300ms; }
+    .hero-bars span:nth-child(2) { animation-delay: 380ms; }
+    .hero-bars span:nth-child(3) { animation-delay: 460ms; }
+    .hero-bars span:nth-child(4) { animation-delay: 540ms; }
+    .hero-bars span:nth-child(5) { animation-delay: 620ms; }
+    .hero-bars span:nth-child(6) { animation-delay: 700ms; background: linear-gradient(180deg, var(--flame-ink), var(--color-primary)); }
+    @keyframes heroBar {
+      from { transform: scaleY(0); opacity: 0; }
+      to   { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Notifications. Three stack in one place and take turns, so the
+       corner never holds more than one line of news at a time — the
+       way the product's own toasts behave. Pure CSS: the cycle needs
+       no state, so it needs no script. */
+    .hero-live-toasts {
+      position: absolute;
+      right: -5%;
+      top: 8%;
+      width: 13.5rem;
+      height: 3.5rem;
+    }
+    .hero-toast {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .6rem .75rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .96);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-3);
+      opacity: 0;
+      transform: translate3d(calc(var(--hero-px, 0) * 1.9px), calc(var(--hero-py, 0) * 1.9px), 0);
+      animation: heroToast 13.5s var(--ease) infinite;
+    }
+    .hero-toast:nth-child(1) { animation-delay: 1.1s; }
+    .hero-toast:nth-child(2) { animation-delay: 5.6s; }
+    .hero-toast:nth-child(3) { animation-delay: 10.1s; }
+    @keyframes heroToast {
+      0%        { opacity: 0; translate: 0 -10px; scale: .97; }
+      5%, 26%   { opacity: 1; translate: 0 0;     scale: 1; }
+      32%, 100% { opacity: 0; translate: 0 -6px;  scale: .99; }
+    }
+    .hero-toast-icon {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(242, 140, 40, .14);
+      color: var(--flame-ink);
+    }
+    .hero-toast-icon--ok { background: rgba(46, 139, 87, .14); color: var(--ok); }
+    .hero-toast-icon :is(i, svg) { width: 14px; height: 14px; }
+    .hero-toast-body {
+      display: flex;
+      flex-direction: column;
+      font-size: .6875rem;
+      line-height: 1.35;
+      color: var(--color-text-muted);
+      min-width: 0;
+    }
+    .hero-toast-body b { font-size: .75rem; color: var(--color-text); font-weight: 700; }
+
+    /* The visitor asked for less motion: keep the cards, drop the
+       loops. The global guard in shared.css already flattens the
+       durations; these two rules stop the toasts from being left at
+       opacity 0 and the bars at scaleY(0) by that flattening. */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-toast:nth-child(1) { opacity: 1; }
+      .hero-toast:nth-child(2), .hero-toast:nth-child(3) { opacity: 0; }
+      .hero-bars span { animation: none; }
+      .hero-glow { opacity: .5; }
+    }
+
+    /* YouTube video modal */
+    .video-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      background: rgba(0,0,0,.82);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+    .video-modal-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .video-modal {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.5);
+      transform: scale(0.92);
+      transition: transform 0.35s ease;
+    }
+    .video-modal-overlay.open .video-modal { transform: scale(1); }
+    .video-modal iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-close {
+      position: absolute;
+      top: -44px;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+      z-index: 3;
+    }
+    .video-close:hover { background: rgba(255,255,255,.28); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ========== Get Started Modal ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,.65);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 28px;
+      width: 100%;
+      max-width: 520px;
+      padding: 2rem 2rem 1.75rem;
+      box-shadow: 0 24px 80px rgba(0,0,0,.25);
+      transform: scale(0.95) translateY(12px);
+      transition: transform 0.35s ease;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+    @media (max-height: 640px) {
+      .modal {
+        max-height: calc(100vh - 2.5rem);
+        overflow-y: auto;
+      }
+    }
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+    .modal h2 {
+      font-size: 1.375rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .modal-desc {
+      font-size: 0.9375rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.55;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--color-text);
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-group input::placeholder { color: #aaa; }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--color-text);
+      box-shadow: 0 0 0 3px rgba(26,26,26,.08);
+    }
+    .phone-input {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .phone-input:focus-within {
+      border-color: var(--color-text);
+      box-shadow: 0 0 0 3px rgba(26,26,26,.08);
+    }
+    .phone-country-select {
+      flex: 0 0 auto;
+      max-width: 42%;
+      min-width: 7.5rem;
+      padding: 0.75rem 2rem 0.75rem 0.75rem;
+      border: none;
+      border-right: 1px solid #e0e0e0;
+      background: #fafafa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.65rem center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .phone-country-select:focus {
+      outline: none;
+      background-color: #fff;
+    }
+    @media (min-width: 480px) {
+      .phone-country-select {
+        max-width: 11.5rem;
+        font-size: 0.875rem;
+      }
+    }
+    .phone-input input {
+      border: none;
+      border-radius: 0;
+      flex: 1;
+    }
+    .phone-input input:focus { box-shadow: none; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-modal-cancel {
+      padding: 0.7rem 1.35rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--color-text);
+    }
+    .btn-modal-cancel:hover { background: #f5f5f5; }
+    .btn-modal-submit {
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      background: #1a1a1a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .btn-modal-submit:hover { background: #333; }
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      left: 0;
+      right: 0;
+    }
+
+    /* ========== Feature cards ========== */
+    /* The six identical feature cards these styled were replaced by the
+       product tour above: index.php was the only page using them, and no
+       markup references .features-grid / .feature-card / .feature-icon
+       any more. (.feature-link is still used and is defined elsewhere.) */
+    .feature-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .feature-link:hover { gap: 0.5rem; }
+
+    /* ========== Analytics ========== */
+    /* ground now set by .section--alt in the markup */
+    /* Four columns, not three.
+
+       Three made the two wide cards do the stretching: a twelve-month
+       enrolment line got 767px to draw eleven points in, and the row
+       above it had no room for anything else. On four, every card can
+       be the width its content wants -- the charts take two, the
+       lists take one, the KPI strip takes one each -- and the grid
+       fills without anything being pulled out of shape.
+
+       640px gets two columns so the KPI strip still reads as a strip
+       rather than a stack. Below that everything is one column, which
+       is the only honest layout for a chart on a phone. */
+    .analytics-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 640px) {
+      .analytics-grid { grid-template-columns: repeat(2, 1fr); }
+      .analytics-card-wide { grid-column: 1 / -1; }
+    }
+    /* Phone: the four KPI tiles as a 2x2 block rather than four
+       full-width cards. Stacked, the headline totals alone took about
+       800px of scrolling before the first chart; two-up they read as
+       one strip of figures, the way a dashboard opens. The charts keep
+       the full width, which is still the only honest size for them. */
+    @media (max-width: 639px) {
+      .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+      .analytics-grid > :not(.analytics-kpi) { grid-column: 1 / -1; }
+      .analytics-kpi { padding: 1rem .9rem; }
+      .analytics-kpi-top { gap: .45rem; }
+      .analytics-kpi-icon { width: 26px; height: 26px; border-radius: 8px; }
+      .analytics-kpi-label { font-size: .6875rem; }
+      .analytics-kpi-value { font-size: 1.25rem; }
+      .analytics-kpi-spark { height: 28px; padding-top: .4rem; }
+    }
+    @media (min-width: 1100px) {
+      .analytics-grid { grid-template-columns: repeat(4, 1fr); }
+      .analytics-card--span2 { grid-column: span 2; }
+      .analytics-card-wide { grid-column: 1 / -1; }
+      /* The attendance line is the section's opening chart and the one
+         with the most points, so it gets the width the donut and the
+         bars do not need. */
+      .analytics-card--lead { grid-column: span 2; }
+    }
+
+    /* The cards arrive in order rather than all at once.
+
+       On `translate`, not `transform`: an animation with a fill mode
+       outranks every normal rule while it is filling, so parking the
+       entrance on transform would kill .analytics-card:hover's lift
+       for the life of the page. The two compose. */
+    .analytics-grid.visible .analytics-card {
+      animation: anCardIn 560ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+    @keyframes anCardIn {
+      from { opacity: 0; translate: 0 16px; }
+      to   { opacity: 1; translate: none; }
+    }
+    /* ---- The KPI strip ------------------------------------------- */
+    .analytics-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+    .analytics-kpi-top { display: flex; align-items: center; gap: .55rem; }
+    .analytics-kpi-icon {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(242, 140, 40, .13);
+      color: var(--flame-ink);
+    }
+    .analytics-kpi-icon :is(i, svg) { width: 15px; height: 15px; }
+    /* One hue per tile, so the strip reads as four measures rather than
+       four copies of the same card. */
+    .analytics-kpi-icon--1 { background: rgba(99, 102, 241, .13); color: #4f46e5; }
+    .analytics-kpi-icon--2 { background: rgba(16, 185, 129, .14); color: #059669; }
+    .analytics-kpi-icon--3 { background: rgba(239, 68, 68, .12);  color: #dc2626; }
+    .analytics-kpi-label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      line-height: 1.3;
+    }
+    .analytics-kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--color-text);
+    }
+    .analytics-kpi-foot { font-size: .6875rem; font-weight: 600; color: var(--color-text-muted); }
+    .analytics-kpi-foot.up { color: #059669; }
+    .analytics-kpi-foot.down { color: #dc2626; }
+    /* The sparkline fills the space the value leaves, so the tile is a
+       card rather than a number floating in one. currentColor ties the
+       line to the tile's own hue. */
+    .analytics-kpi-spark {
+      margin-top: auto;
+      padding-top: .6rem;
+      height: 38px;
+      color: var(--color-primary);
+    }
+    .analytics-kpi-spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .analytics-kpi:nth-child(2) .analytics-kpi-spark { color: #4f46e5; }
+    .analytics-kpi:nth-child(3) .analytics-kpi-spark { color: #059669; }
+    .analytics-kpi:nth-child(4) .analytics-kpi-spark { color: #dc2626; }
+
+    /* ---- Top classes --------------------------------------------- */
+    /* A caption, not a metric. .analytics-metric styles its span as the
+       card's headline figure, so putting a word there rendered it at
+       the size of a number. */
+    /* The caption sits under the title rather than beside it. Beside it,
+       on a one-column card, it squeezed "Top Classes" onto two lines
+       while every other card's title stayed on one. */
+    .analytics-rank .analytics-card-head {
+      display: block;
+    }
+    .analytics-rank .analytics-card-head h3 { margin-bottom: .15rem; }
+
+    .analytics-caption {
+      font-size: .6875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .rank-list {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 1.25rem auto 1fr 2.4rem;
+      align-items: center;
+      gap: .5rem;
+      font-size: .8125rem;
+    }
+    .rank-pos {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      font-size: .625rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+    .rank-row:first-child .rank-pos {
+      background: rgba(242, 140, 40, .15);
+      border-color: rgba(242, 140, 40, .4);
+      color: var(--flame-ink);
+    }
+    .rank-name { font-weight: 600; white-space: nowrap; }
+    .rank-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--color-bg-alt);
+      overflow: hidden;
+    }
+    .rank-fill {
+      display: block;
+      width: var(--w);
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-primary), #ffb347);
+      transform-origin: left;
+    }
+    .rank-pct { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    /* Grown from nothing when the section arrives, in rank order. The
+       parked state lives inside the gated rule, so with JavaScript off
+       -- where .visible never lands -- every bar renders at its real
+       width instead of at zero. */
+    .analytics-grid.visible .rank-fill {
+      animation: anRank 900ms var(--ease) both;
+      animation-delay: calc(var(--i) * 90ms + 300ms);
+    }
+    @keyframes anRank {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    .analytics-card {
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .analytics-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+    }
+    .analytics-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .analytics-card h4, .analytics-card h3, .analytics-card h2 { font-size: 0.9375rem; font-weight: 700; margin: 0; }
+    .analytics-metric {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+    .analytics-metric small {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #16a34a;
+      margin-top: 2px;
+    }
+    .analytics-metric small.down { color: #dc2626; }
+    .chart-line { height: 110px; }
+    .chart-donut {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .chart-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .chart-donut-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .chart-donut-label small { font-size: 0.6875rem; font-weight: 500; color: var(--color-text-muted); }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 100px;
+      padding-top: 0.5rem;
+    }
+    .chart-bars span {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      min-height: 20%;
+      background: linear-gradient(180deg, var(--color-primary), #ffb347);
+    }
+    /* ==========================================================
+       ANALYTICS — the charts, moving
+
+       Everything here is gated on .analytics-grid.visible, which the
+       shared scroll-reveal adds when the section arrives. Two
+       reasons, the same two as everywhere else on this page: a chart
+       that drew itself while off screen has drawn itself for nobody,
+       and because the parked start state lives inside the gated rule,
+       a visitor with JavaScript off -- who never gets .visible -- sees
+       every chart finished rather than blank.
+
+       The counting is the one thing CSS cannot do; js/count-up.js
+       does only that.
+       ========================================================== */
+
+    /* The figures on these cards are invented, and the page says so
+       rather than leaving a visitor to assume they are results from a
+       real school. */
+    .analytics-sample {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      margin: -0.5rem 0 1.75rem;
+      font-size: .75rem;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+    .analytics-sample :is(i, svg) { width: 14px; height: 14px; flex: 0 0 auto; }
+
+    /* ---- Line charts draw themselves ----------------------------- */
+    .analytics-grid.visible .chart-line-path {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: anDraw 1.4s var(--ease) .15s forwards;
+    }
+    .analytics-grid.visible .chart-line-area {
+      opacity: 0;
+      animation: anFade 800ms var(--ease) .95s forwards;
+    }
+    @keyframes anDraw { to { stroke-dashoffset: 0; } }
+    @keyframes anFade { to { opacity: 1; } }
+
+    /* ---- The donut sweeps round ---------------------------------- */
+    /* r=15.9 makes the circumference ~100, so the dash array is
+       already a percentage and can be animated as one. */
+    .analytics-grid.visible .chart-donut-arc {
+      animation: anDonut 1.3s var(--ease) .2s backwards;
+    }
+    @keyframes anDonut {
+      from { stroke-dasharray: 0 100; }
+      to   { stroke-dasharray: 72 100; }
+    }
+
+    /* ---- Bars grow from the baseline ----------------------------- */
+    .analytics-grid.visible .chart-bars span {
+      transform-origin: bottom;
+      animation: anBar 700ms var(--ease) backwards;
+    }
+    .analytics-grid.visible .chart-bars span:nth-child(1) { animation-delay: 200ms; }
+    .analytics-grid.visible .chart-bars span:nth-child(2) { animation-delay: 280ms; }
+    .analytics-grid.visible .chart-bars span:nth-child(3) { animation-delay: 360ms; }
+    .analytics-grid.visible .chart-bars span:nth-child(4) { animation-delay: 440ms; }
+    .analytics-grid.visible .chart-bars span:nth-child(5) { animation-delay: 520ms; }
+    .analytics-grid.visible .chart-bars span:nth-child(6) { animation-delay: 600ms; }
+    @keyframes anBar {
+      from { transform: scaleY(0); opacity: 0; }
+      to   { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* ---- Student performance: a grade distribution ---------------- */
+    /* The one shape the three existing charts could not draw: a trend
+       line, a ratio and a series all answer different questions. */
+    .chart-grades {
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      padding-top: .25rem;
+    }
+    .grade-row {
+      display: grid;
+      grid-template-columns: 1.1rem 1fr 2.4rem;
+      align-items: center;
+      gap: .6rem;
+    }
+    .grade-band {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+    .grade-track {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--color-bg-alt);
+      overflow: hidden;
+    }
+    .grade-fill {
+      display: block;
+      width: var(--w);
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--color-primary), #ffb347);
+      transform-origin: left;
+    }
+    .grade-pct {
+      font-size: .75rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .analytics-grid.visible .grade-fill {
+      animation: anGrade 800ms var(--ease) backwards;
+      animation-delay: calc(var(--i) * 90ms + 250ms);
+    }
+    @keyframes anGrade {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    /* Enrolment is wider only where there are four columns to be wider
+       in -- the rule lives with the grid above. On two columns "span 2"
+       is the entire row, which pushed this card onto a line of its own
+       and stranded Top Classes next to a hole. */
+    .chart-line--tall { height: 132px; }
+
+    /* Reduced motion: every chart at its finished state, no drawing,
+       no sweeping, no growing. The global guard flattens durations,
+       which alone would strand the line at a hiding dash offset, the
+       area at opacity 0 and the bars at scaleY(0). */
+    @media (prefers-reduced-motion: reduce) {
+      .analytics-grid.visible .chart-line-path {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+        animation: none;
+      }
+      .analytics-grid.visible .chart-line-area { opacity: 1; animation: none; }
+      .analytics-grid.visible .chart-donut-arc { animation: none; }
+      .analytics-grid.visible .chart-bars span { animation: none; transform: none; }
+      .analytics-grid.visible .grade-fill { animation: none; transform: none; }
+    }
+
+    .analytics-activity { padding: 1.5rem; }
+    .activity-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .activity-top h4, .activity-top h3, .activity-top h2 { font-size: 1rem; font-weight: 800; margin: 0; }
+    .activity-top a {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+    .activity-layout {
+      display: grid;
+      gap: 1.25rem;
+    }
+    /* 992px, not 768. At 768 this split the card into 1fr + 220px while
+       the feed inside it was already two columns, and a grid item's
+       automatic minimum is its min-content width -- so the 1fr could
+       not shrink past the longest activity line and the card pushed
+       51px past the viewport. The summary stacks under the feed until
+       there is room for both. */
+    @media (min-width: 992px) {
+      .activity-layout { grid-template-columns: 1fr 220px; align-items: start; }
+    }
+    .activity-list {
+      display: grid;
+      gap: 0.65rem;
+      /* Lets the column shrink below its longest line instead of
+       forcing the track wider than the card. The text wraps; the card
+       stays inside the page. */
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .activity-list { grid-template-columns: 1fr 1fr; gap: 0.75rem 1.25rem; }
+    }
+    .activity-item { min-width: 0; }
+    .activity-item > div { min-width: 0; }
+    .activity-live {
+      display: inline-flex; align-items: center; gap: .3rem; margin-left: .5rem;
+      font-size: .6875rem; font-weight: 700; color: #16a34a; vertical-align: middle;
+      padding: .15rem .5rem; border-radius: 999px; background: #dcfce7;
+    }
+    .activity-live i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: block; }
+    .activity-viewall { font-size: .8125rem; font-weight: 600; color: var(--color-primary); }
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--color-bg-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .activity-item:hover {
+      background: #fff;
+      border-color: var(--color-border);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .activity-text { flex: 1; min-width: 0; }
+    .activity-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .activity-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; flex-shrink: 0; }
+    .activity-meta time { font-size: .6875rem; color: var(--color-text-light); white-space: nowrap; }
+    .activity-tag {
+      font-style: normal; font-size: .625rem; font-weight: 700; letter-spacing: .03em;
+      text-transform: uppercase; padding: .1rem .45rem; border-radius: 999px;
+    }
+    .activity-tag--fee { background: #dcfce7; color: #15803d; }
+    .activity-tag--att { background: #e0e7ff; color: #4338ca; }
+    .activity-tag--adm { background: #ffedd5; color: #c2410c; }
+    .activity-tag--rep { background: #f3e8ff; color: #7e22ce; }
+    .activity-tag--sms { background: #cffafe; color: #0e7490; }
+    .activity-tag--tt  { background: #fce7f3; color: #be185d; }
+    .activity-avatar { position: relative; }
+    .activity-avatar--sms { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .activity-avatar--tt  { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .activity-item:hover .activity-avatar { transform: scale(1.08); }
+    .activity-avatar { transition: transform var(--transition); }
+    /* Cards slide in one after another; parked state lives inside the gated
+       rule so with JavaScript off they simply render in place. */
+    .analytics-grid.visible .activity-item {
+      animation: actIn 600ms var(--ease) both;
+      animation-delay: calc(var(--i) * 110ms + 400ms);
+    }
+    .analytics-grid.visible .activity-live i { animation: actPulse 1.8s ease-out infinite; }
+    .analytics-grid.visible .activity-item:first-child .activity-avatar::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid #22c55e; animation: actRing 2s ease-out infinite;
+    }
+    @keyframes actIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+    @keyframes actPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); } 100% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+    @keyframes actRing { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .analytics-grid.visible .activity-item,
+      .analytics-grid.visible .activity-live i,
+      .analytics-grid.visible .activity-item:first-child .activity-avatar::after { animation: none; }
+    }
+    .activity-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 0.75rem;
+    }
+    .activity-avatar--fee { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .activity-avatar--att { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .activity-avatar--adm { background: linear-gradient(135deg, var(--color-primary), #ea580c); }
+    .activity-avatar--rep { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+    .activity-item strong { display: block; font-weight: 600; font-size: 0.8125rem; }
+    .activity-item span { color: var(--color-text-light); font-size: 0.6875rem; }
+    .activity-summary {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .activity-stat {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #fff7ed, #fff);
+      border: 1px solid #fed7aa;
+    }
+    .activity-stat strong {
+      display: block;
+      font-size: 1.375rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      line-height: 1.1;
+    }
+    .activity-stat span {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+    .activity-stat--blue {
+      background: linear-gradient(135deg, #eff6ff, #fff);
+      border-color: #bfdbfe;
+    }
+    .activity-stat--blue strong { color: #2563eb; }
+
+    /* ========== Why choose grid ========== */
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) { .why-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 992px) { .why-grid { grid-template-columns: repeat(3, 1fr); } }
+    .why-card {
+      background: var(--color-bg-alt);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .why-card:hover {
+      background: #fff;
+      border-color: var(--color-border);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-sm);
+    }
+    .why-card i { color: var(--color-primary); margin-bottom: 0.75rem; }
+    /* ==========================================================
+       SCROLL PROGRESS
+
+       Built by js/scroll-progress.js, which writes --p between 0 and
+       1. A transform is used rather than width so the fill is
+       composited and costs nothing per frame; transform-origin left
+       makes scaleX grow from the start of the line.
+       ========================================================== */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 1200;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--color-primary), #ffb347);
+      transform: scaleX(var(--p, 0));
+      transform-origin: left;
+      /* Nothing at the very top of the page: a full-width bar sitting
+         at 0% still reads as a UI element the visitor has to account
+         for. It appears as soon as the page moves. */
+      opacity: calc(var(--p, 0) * 12);
+    }
+
+    /* ==========================================================
+       WHY ED UPORTAL
+
+       This section was the weakest on the page and for one concrete
+       reason: .why-card paints itself --color-bg-alt, and the section
+       was .section--alt, which is the same colour. Nine cards were
+       being drawn in the exact tone of the ground behind them, so
+       they simply were not there -- no edge, no lift, no card. The
+       icons were black on top of that, because .why-card i stopped
+       matching once lucide replaced each <i> with an <svg>.
+
+       So: its own ground, and cards that sit on it.
+
+       Scoped to .why-choose throughout. #modules uses the same
+       .why-grid / .why-card on a white ground, where the grey cards
+       do read, and it was not part of this ask.
+       ========================================================== */
+    .why-choose {
+      position: relative;
+      overflow: hidden;
+      /* Warm, and the warmth is the brand's own: the orange bloom is
+         --color-primary and the counter-light is the same slate the
+         hero uses. A tint taken from the palette rather than picked
+         for effect is the difference between eye-catching and loud. */
+      background:
+        radial-gradient(58% 48% at 12% 6%, rgba(242, 140, 40, .13), transparent 62%),
+        radial-gradient(52% 46% at 92% 94%, rgba(45, 74, 99, .10), transparent 64%),
+        linear-gradient(180deg, #fffdfa 0%, #fdf7f0 55%, #fbf3e9 100%);
+    }
+    /* One light, drifting slowly. Long enough that it reads as depth
+       rather than as something animating -- the same treatment the
+       closing section uses, so the page has one idea of ambient light
+       rather than two. */
+    .why-choose::after {
+      content: '';
+      position: absolute;
+      inset: -25% -15%;
+      pointer-events: none;
+      background: radial-gradient(40% 40% at 50% 45%, rgba(242, 140, 40, .11), transparent 70%);
+      animation: whyDrift 30s var(--ease) infinite;
+    }
+    @keyframes whyDrift {
+      0%, 100% { transform: translate3d(-3%, 2%, 0) scale(1); opacity: .7; }
+      50%      { transform: translate3d(3%, -2%, 0) scale(1.1); opacity: 1; }
+    }
+    .why-choose > .container { position: relative; z-index: 1; }
+
+    /* ---- The cards ---------------------------------------------- */
+    .why-choose .why-grid { gap: 1.25rem; margin-top: 2.5rem; }
+
+    .why-choose .why-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.75rem 1.35rem;
+      border-radius: var(--radius-lg);
+      /* Not quite white: a flat #fff card on a warm ground reads as a
+         hole cut in it. A hair of the ground's own warmth keeps the
+         card part of the section. */
+      background: rgba(255, 255, 255, .86);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(242, 140, 40, .16);
+      box-shadow: var(--plane-1);
+      transition:
+        transform var(--t-ui) var(--ease),
+        box-shadow var(--t-ui) var(--ease),
+        border-color var(--t-ui) var(--ease),
+        background var(--t-ui) var(--ease);
+    }
+    /* One plane on interaction, per the depth rule. */
+    .why-choose .why-card:hover {
+      transform: translateY(-4px);
+      background: #fff;
+      border-color: rgba(242, 140, 40, .42);
+      box-shadow: var(--plane-3);
+    }
+
+    /* The icon gets a chip of its own, which is what was missing --
+       a bare glyph floating over text does not read as a card's
+       subject. :is(i, svg) because lucide swaps the element out. */
+    .why-choose .why-card :is(i, svg) {
+      width: 22px !important;
+      height: 22px !important;
+      margin: 0 0 1rem;
+      padding: .7rem;
+      box-sizing: content-box;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(242, 140, 40, .16), rgba(242, 140, 40, .07));
+      border: 1px solid rgba(242, 140, 40, .18);
+      color: var(--flame-ink);
+      transition: transform var(--t-ui) var(--ease), background var(--t-ui) var(--ease);
+    }
+    .why-choose .why-card:hover :is(i, svg) {
+      transform: translateY(-2px) scale(1.06);
+      background: linear-gradient(145deg, rgba(242, 140, 40, .26), rgba(242, 140, 40, .12));
+    }
+
+    .why-choose .why-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: .45rem;
+    }
+    .why-choose .why-card p {
+      font-size: .8125rem;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+    }
+
+    /* Phone: icon beside the text instead of above it. Nine centred,
+       icon-on-top cards ran to about 1,900px in one column; side by side
+       each card is roughly half as tall and reads as a list of reasons,
+       which is what it is. */
+    @media (max-width: 639px) {
+      .why-choose .why-grid { gap: .75rem; margin-top: 1.75rem; }
+      .why-choose .why-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        column-gap: .9rem;
+        align-items: start;
+        padding: 1.1rem 1.1rem;
+        text-align: left;
+      }
+      .why-choose .why-card :is(i, svg) {
+        grid-row: 1 / span 2;
+        margin: 0;
+        padding: .6rem;
+        width: 20px !important;
+        height: 20px !important;
+      }
+      .why-choose .why-card h3 { margin: .1rem 0 .25rem; }
+    }
+
+    /* The section paints its own ground, so it needs the seam the
+       .section--alt class used to give it: the page is white above
+       and below, and a hard edge into a warm band reads as a mistake
+       rather than a change of scene. */
+    .why-choose::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 4rem;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(to bottom, var(--color-bg), transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .why-choose::after { animation: none; }
+      .why-choose .why-card:hover { transform: none; }
+      .why-choose .why-card:hover :is(i, svg) { transform: none; }
+    }
+
+    /* ==========================================================
+       MOTION — the pieces the rest of this file left still
+
+       Everything below is one-shot, short and small. The house curve
+       and the house durations, nothing over half a second except the
+       two ambient loops, and every one of them gated on .visible so
+       nothing runs off screen.
+       ========================================================== */
+
+    /* ---- Cards arrive in reading order --------------------------
+       The grids fade in as a whole through the shared reveal; this
+       adds an 8px rise per card on top, stepped left to right, so a
+       row of thirteen reads as a sequence rather than a block
+       appearing at once. Small and quick on purpose: at a larger
+       offset or a slower step it stops being arrival and starts
+       being an effect. */
+    .why-grid.visible > * {
+      animation: epCardRise 460ms var(--ease) backwards;
+    }
+    @keyframes epCardRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    /* Capped at sixteen, which covers the longest grid on the page
+       (thirteen modules). Anything beyond simply arrives with the
+       last step rather than waiting even longer. */
+    .why-grid.visible > *:nth-child(1)  { animation-delay: 40ms; }
+    .why-grid.visible > *:nth-child(2)  { animation-delay: 85ms; }
+    .why-grid.visible > *:nth-child(3)  { animation-delay: 130ms; }
+    .why-grid.visible > *:nth-child(4)  { animation-delay: 175ms; }
+    .why-grid.visible > *:nth-child(5)  { animation-delay: 220ms; }
+    .why-grid.visible > *:nth-child(6)  { animation-delay: 265ms; }
+    .why-grid.visible > *:nth-child(7)  { animation-delay: 310ms; }
+    .why-grid.visible > *:nth-child(8)  { animation-delay: 355ms; }
+    .why-grid.visible > *:nth-child(9)  { animation-delay: 400ms; }
+    .why-grid.visible > *:nth-child(10) { animation-delay: 445ms; }
+    .why-grid.visible > *:nth-child(11) { animation-delay: 490ms; }
+    .why-grid.visible > *:nth-child(n+12) { animation-delay: 535ms; }
+
+    /* ---- Module icons -------------------------------------------
+       On hover only. An icon that moves by itself on a grid of
+       thirteen is thirteen things moving for no reason; an icon that
+       answers the pointer is feedback. */
+    .why-card :is(i, svg) {
+      transition: transform var(--t-ui) var(--ease);
+    }
+    .why-card:hover :is(i, svg) { transform: translateY(-2px) scale(1.06); }
+
+    /* ---- The parent-app screenshot ------------------------------
+       The same slow float the hero screen has, at the same amplitude,
+       so the two product shots on this page behave alike. Uses the
+       independent `translate` property rather than `transform`, which
+       the shadow and radius rules leave free. */
+    .mobile-apps-grid.visible .app-showcase {
+      animation: epAppFloat 9s var(--ease) infinite;
+    }
+    @keyframes epAppFloat {
+      0%, 100% { translate: 0 0; }
+      50%      { translate: 0 -8px; }
+    }
+
+    /* ---- The closing section ------------------------------------
+       One light source, drifting. The section already carries radial
+       gradients; this moves one of them slowly enough that it reads
+       as depth rather than as something animating. No particles, no
+       second colour, nothing that pulses in time with anything. */
+    .cta-final::before {
+      content: '';
+      position: absolute;
+      inset: -20% -10%;
+      background: radial-gradient(45% 45% at 50% 42%, rgba(242, 140, 40, .13), transparent 70%);
+      pointer-events: none;
+      animation: epCtaDrift 26s var(--ease) infinite;
+    }
+    .cta-final > .container { position: relative; z-index: 1; }
+    @keyframes epCtaDrift {
+      0%, 100% { transform: translate3d(-2%, 0, 0)   scale(1); opacity: .75; }
+      50%      { transform: translate3d(2%, -3%, 0)  scale(1.08); opacity: 1; }
+    }
+
+    /* Reduced motion: the arrival, the float and the drift all stop.
+       The cards must be put back to opacity 1 explicitly -- the
+       global guard only flattens durations, which would otherwise
+       leave anything parked at opacity 0 stranded there. */
+    @media (prefers-reduced-motion: reduce) {
+      .why-grid.visible > * {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      .why-card:hover :is(i, svg),
+      .mobile-apps-grid.visible .app-showcase { animation: none; translate: none; }
+      .cta-final::before { animation: none; }
+    }
+
+    /* ==========================================================
+       FINAL CTA
+
+       The section already existed and keeps its structure; what is
+       added is the third, quieter route to pricing that used to be
+       one of the two buttons, and the site address as a signature.
+       ========================================================== */
+    .cta-final .cta-note a {
+      color: var(--on-dark-2);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color var(--t-ui) var(--ease);
+    }
+    .cta-final .cta-note a:hover { color: var(--on-dark); }
+    .cta-final .cta-note a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+    /* Set as a signature, not a call to action: it is quieter than
+       both buttons on purpose, because on the live site it names the
+       page the visitor is already on. */
+    .cta-site {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      margin-top: 2.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--edge);
+      font-family: var(--font-display);
+      font-size: .9375rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      color: var(--on-dark-2);
+    }
+    .cta-site :is(i, svg) { width: 16px; height: 16px; color: var(--color-primary); }
+
+    /* ==========================================================
+       MULTI-CAMPUS
+
+       Five campuses in, one head office, five consolidated views
+       out. Left to right, because that is the direction of the
+       claim -- and because the ecosystem section below is already a
+       ring, and two hub diagrams in a row would read as one picture
+       drawn twice.
+
+       The geometry depends on one thing: both columns are five
+       equal rows with each card centred in its row, so row i's
+       centre is exactly (i + 0.5) / 5 of the column height whatever
+       the cards contain. That is what lets the connector curves be
+       constants in the markup instead of something measured by
+       script on every resize.
+       ========================================================== */
+    .mc-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    @media (min-width: 900px) {
+      .mc-stage {
+        grid-template-columns: minmax(0, 1fr) clamp(7rem, 14vw, 12rem) minmax(0, 1.35fr);
+        gap: 0;
+        align-items: stretch;
+      }
+    }
+
+    /* Equal rows, cards centred in them. The spacing between cards is
+       the leftover room in each row, never a gap -- a gap would shift
+       every centre off the curve that points at it. */
+    .mc-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .6rem;
+    }
+    /* Stacked, the right-hand cards carry a sentence each, and a
+       sentence in a half-width phone column wraps to five lines. */
+    .mc-col--central { grid-template-columns: 1fr; }
+    /* The campus chip has a fixed floor: a 30px icon, a name that must
+       not wrap, and a status pill. Two of those side by side need
+       ~320px of content box, which a 390px phone does not have once
+       the container's gutters are taken off -- so below 480px they go
+       one per row rather than overflowing the page. */
+    @media (max-width: 479px) { .mc-col--campus { grid-template-columns: 1fr; } }
+    @media (min-width: 900px) {
+      .mc-col {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 1fr);
+        gap: 0;
+      }
+      .mc-col > * { align-self: center; }
+    }
+
+    /* ---- Campuses ------------------------------------------------ */
+    .mc-campus {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .7rem .85rem;
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-1);
+    }
+    .mc-campus-icon {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      background: rgba(242, 140, 40, .12);
+      color: var(--flame-ink);
+    }
+    .mc-campus-icon :is(i, svg) { width: 16px; height: 16px; }
+    /* "Campus 01" breaking across two lines makes a two-word label
+       look like a paragraph. It is short enough to never need it. */
+    .mc-campus-name { font-size: .875rem; font-weight: 600; white-space: nowrap; }
+    /* No student counts, no collection figures: a number here would be
+       invented, and this diagram is about the connection, not the
+       size of anyone's school. */
+    .mc-live {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .6875rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ok);
+    }
+    .mc-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .mc-stage.visible .mc-live-dot {
+      animation: mcBlink 2.4s var(--ease) infinite;
+      animation-delay: calc(var(--i) * 300ms);
+    }
+    @keyframes mcBlink {
+      0%, 100% { opacity: 1;  box-shadow: 0 0 0 0 rgba(46, 139, 87, .5); }
+      50%      { opacity: .5; box-shadow: 0 0 0 4px rgba(46, 139, 87, 0); }
+    }
+
+    /* ---- The connector column ------------------------------------ */
+    .mc-link { position: relative; display: none; }
+    @media (min-width: 900px) { .mc-link { display: block; } }
+
+    .mc-web { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mc-line {
+      fill: none;
+      /* A shade darker than --color-border. These lines are the claim,
+         not a divider, so they need to read as a connection at a
+         glance without competing with the cards they join. */
+      stroke: rgba(15, 23, 42, .16);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+    .mc-stage.visible .mc-line {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: mcDraw 800ms var(--ease) forwards;
+      animation-delay: calc(var(--i) * 70ms + 100ms);
+    }
+    @keyframes mcDraw { to { stroke-dashoffset: 0; } }
+
+    /* The traffic, always in the one direction: campus to head office
+       on the left, head office back out on the right. */
+    .mc-pulse {
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 8 92;
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+    .mc-stage.visible .mc-pulse {
+      animation: mcFlow 2.8s linear infinite;
+      animation-delay: calc(var(--i) * 260ms + 800ms);
+    }
+    /* The outbound half starts as the inbound half arrives, so one
+       journey reads across the whole width rather than two. */
+    .mc-stage.visible .mc-pulse--out {
+      animation-delay: calc(var(--i) * 260ms + 2200ms);
+    }
+    @keyframes mcFlow {
+      0%       { stroke-dashoffset: 100; opacity: 0; }
+      10%, 80% { opacity: 1; }
+      100%     { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    .mc-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: 50%;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: var(--color-bg);
+      border: 1px solid rgba(242, 140, 40, .45);
+      box-shadow: var(--plane-3), 0 0 44px -14px var(--glow);
+    }
+    .mc-hub-mark {
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    .mc-hub-sub {
+      /* Was .5625rem, which measured 9px -- the smallest text anywhere on
+         the page. An uppercase micro-label can be small; it cannot be
+         unreadable. "HEAD OFFICE" at 11px still sits inside the 104px hub
+         with room to spare. */
+      font-size: .6875rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--flame-ink);
+      margin-top: .15rem;
+    }
+    .mc-hub-ring {
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1px solid rgba(242, 140, 40, .5);
+      opacity: 0;
+    }
+    .mc-stage.visible .mc-hub-ring { animation: mcPing 3.6s var(--ease) infinite; }
+    @keyframes mcPing {
+      0%   { transform: scale(1);   opacity: .6; }
+      70%  { transform: scale(1.5); opacity: 0; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* ---- What comes back out ------------------------------------- */
+    .mc-central {
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+      padding: .75rem .9rem;
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-1);
+    }
+    @media (min-width: 900px) { .mc-central { margin-left: .75rem; } }
+    .mc-central-icon {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      background: rgba(242, 140, 40, .12);
+      color: var(--flame-ink);
+    }
+    .mc-central-icon :is(i, svg) { width: 16px; height: 16px; }
+    .mc-central-body { display: flex; flex-direction: column; min-width: 0; }
+    .mc-central-body b { font-size: .875rem; font-weight: 700; }
+    .mc-central-body span { font-size: .75rem; line-height: 1.5; color: var(--color-text-muted); }
+
+    /* ---- The footnote -------------------------------------------- */
+    .mc-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: 2rem;
+      font-size: .8125rem;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+    .mc-note > :is(i, svg) { width: 16px; height: 16px; color: var(--ok); flex: 0 0 auto; }
+    .mc-note a {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-weight: 600;
+      color: var(--flame-ink);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--t-ui) var(--ease);
+    }
+    .mc-note a :is(i, svg) { width: 14px; height: 14px; transition: transform var(--t-ui) var(--ease); }
+    .mc-note a:hover { border-bottom-color: currentColor; }
+    .mc-note a:hover :is(i, svg) { transform: translateX(3px); }
+    .mc-note a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+    /* Reduced motion: the diagram is the content and stays drawn; the
+       traffic, the heartbeat and the blinking stop. The global guard
+       flattens durations, which would otherwise leave the connectors
+       parked at a hiding dash offset. */
+    @media (prefers-reduced-motion: reduce) {
+      .mc-stage.visible .mc-line {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+        animation: none;
+      }
+      .mc-stage.visible .mc-pulse { animation: none; opacity: 0; }
+      .mc-stage.visible .mc-hub-ring { animation: none; opacity: 0; }
+      .mc-stage.visible .mc-live-dot { animation: none; }
+      .mc-note a:hover :is(i, svg) { transform: none; }
+    }
+
+    /* ==========================================================
+       MODULE ECOSYSTEM
+
+       Sixteen modules around one hub. The ring is the argument --
+       everything meets in the middle, because everything is the same
+       database -- so the lines are the point of the picture and not
+       decoration on top of it.
+
+       The chips are real list items placed at the coordinates PHP
+       worked out, not SVG text, so the labels stay selectable and
+       readable to a screen reader. Below the ring breakpoint the
+       same list becomes an ordinary grid: sixteen labels on a circle
+       at phone width is a pattern, not information.
+       ========================================================== */
+    .eco-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1250px;
+      margin: 2.5rem auto 0;
+    }
+    /* Wider than tall on purpose, not square. A square ring this size caps
+       out at 840px and sits in the middle of a much wider section on any
+       normal desktop, leaving the two sides of the container empty. Going
+       wide instead of bigger-and-square spends exactly that space: the
+       ring covers more of the row, and -- because the same polar layout
+       below now stretches over a wide box instead of a square one -- a
+       chip near the top or bottom ends up proportionally closer to the
+       hub than one at the same radius out to the side, which visually
+       pulls the ring's weight toward the two sides rather than piling it
+       above and below the hub the way a circle does.
+
+       Bounded by the SCREEN, not just by the column. A flat cap made this
+       tall on every desktop regardless of viewport height, which pushed
+       the heading off the top on a short laptop before the ring had
+       finished. The cap goes on width, and 131vh (rather than a plain vh
+       figure) is that same height budget converted through the 1.6:1
+       ratio below, so the effective HEIGHT cap stays the same one that was
+       already proven not to crowd the heading.
+
+       container-type is what lets everything inside scale with the ring
+       instead of with the root: the chips and the hub are sized in cqw
+       below, so a stage that shrinks to fit a short screen gets a
+       proportionally smaller diagram rather than the same oversized chips
+       on a smaller circle. */
+    @media (min-width: 768px) {
+      .eco-stage {
+        aspect-ratio: 1.6;
+        max-width: min(100%, 1250px, 131vh);
+        container-type: inline-size;
+      }
+    }
+    /* Laptops are short before they are narrow. Nothing here is the
+       content -- it is the space around it -- so it gives way first. */
+    @media (min-width: 768px) and (max-height: 900px) {
+      .ecosystem { padding-block: 3.25rem; }
+      .ecosystem .section-header { margin-bottom: 0; }
+      .eco-stage { margin-top: 1.5rem; }
+    }
+
+    /* ---- The connecting lines ----------------------------------- */
+    .eco-web {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    @media (max-width: 767px) { .eco-web { display: none; } }
+
+    /* The orbits. Faint and dashed, because they are the grid the
+       modules are pinned to and not a thing in their own right -- at
+       full strength they would compete with the many lines that
+       carry the argument. */
+    .eco-orbit {
+      fill: none;
+      stroke: rgba(255, 255, 255, .13);
+      stroke-width: 1.4;
+      stroke-dasharray: 2 4.5;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .eco-line {
+      stroke: rgba(255, 255, 255, .26);
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+    }
+    /* Drawn from the hub outwards when the section arrives, so the
+       picture assembles itself from the middle. Gated on .visible so
+       it plays once, on screen, and so a no-JS visitor -- who never
+       gets .visible -- sees the finished web rather than nothing. */
+    .eco-stage.visible .eco-line {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: ecoDraw 900ms var(--ease) forwards;
+      animation-delay: calc(var(--i, 0) * 40ms + 120ms);
+    }
+    @keyframes ecoDraw { to { stroke-dashoffset: 0; } }
+
+    /* The traffic. A short dash running hub -> module, staggered so
+       the ring reads as busy rather than as many things doing the
+       same thing at the same moment. pathLength="100" in the markup
+       is what makes one duration look right on every ring. */
+    .eco-pulse {
+      stroke: var(--color-primary);
+      stroke-width: 3;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 7 93;
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+    .eco-stage.visible .eco-pulse {
+      animation: ecoFlow 3.4s linear infinite;
+      animation-delay: calc(var(--i) * 190ms + 900ms);
+    }
+    @keyframes ecoFlow {
+      0%        { stroke-dashoffset: 100; opacity: 0; }
+      12%, 78%  { opacity: .95; }
+      100%      { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    /* ---- The hub ------------------------------------------------- */
+    .eco-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: 50%;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #1d2733, #0e141b);
+      border: 1px solid rgba(242, 140, 40, .45);
+      box-shadow: 0 0 60px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+    @media (max-width: 767px) {
+      .eco-hub { position: static; transform: none; margin: 0 auto 1.75rem; }
+    }
+    /* On the ring the hub is part of the diagram, so it is measured
+       against the diagram. At a flat rem size it stayed the same width
+       while the circle around it shrank, which is how the middle ended
+       up looking empty on a laptop. Trimmed down from the size that
+       first proved this -- a smaller hub reads as the centre of the
+       ring rather than a third thing competing with it. */
+    @media (min-width: 768px) {
+      .eco-hub { width: 15cqw; height: 15cqw; }
+      .eco-hub-mark { font-size: clamp(.72rem, 2.1cqw, 1.05rem); }
+      .eco-hub-sub  { font-size: clamp(.46rem, 1.1cqw, .6875rem); letter-spacing: .07em; }
+    }
+    .eco-hub-mark {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--on-dark);
+    }
+    .eco-hub-sub {
+      font-size: .6875rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-top: .2rem;
+    }
+    /* Two rings leaving the hub on a long cycle. Slow and faint: this
+       is a heartbeat under the diagram, not a radar sweep. */
+    .eco-hub-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(242, 140, 40, .5);
+      opacity: 0;
+    }
+    .eco-stage.visible .eco-hub-ring { animation: ecoPing 4.2s var(--ease) infinite; }
+    .eco-stage.visible .eco-hub-ring--2 { animation-delay: 2.1s; }
+    @keyframes ecoPing {
+      0%   { transform: scale(1);    opacity: .55; }
+      70%  { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* ---- The modules --------------------------------------------- */
+    /* Phone: an ordinary grid, in the order the ring reads. */
+    .eco-nodes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .6rem;
+    }
+    @media (min-width: 480px) { .eco-nodes { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 768px) { .eco-nodes { display: block; } }
+
+    .eco-node {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem .7rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid var(--edge);
+      font-size: .8125rem;
+      font-weight: 600;
+      color: var(--on-dark-2);
+    }
+    .eco-node :is(i, svg) { width: 16px; height: 16px; flex: 0 0 auto; color: var(--color-primary); }
+
+    @media (min-width: 768px) {
+      /* Placed on the ring at the coordinates PHP computed, then
+         pulled back by half its own size so the chip is centred on
+         the point its line ends at. */
+      /* One pill, every time.
+
+         Two things have to be true at once here. They must all be
+         the same size, or the ring reads as many different
+         objects rather than many of the same thing -- which is
+         what happened when each pill took its width from its own
+         label. And they must be SHORT, because the lines are the
+         argument of this picture and the lines are only visible in
+         the gap between the hub and the chips.
+
+         So: fixed width, icon and label on one line, and a height
+         of about a third of the width. Stacking them made them tall
+         squares that ate the gap and left the lines as stubs.
+         Everything is measured in cqw against the stage, so the ring
+         scales as a whole rather than keeping desktop-sized chips on
+         a laptop-sized circle. */
+      .eco-node {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        justify-content: center;
+        gap: .6cqw;
+        width: 18cqw;
+        min-height: 0;
+        max-width: none;
+        padding: 1cqw .85cqw;
+        text-align: center;
+        /* Widened from 14cqw so the two longest labels (Digital Attendance,
+           Bank Integration) render in full rather than ellipsising -- this
+           size, the three-ring split and radii above, and the stage's own
+           aspect-ratio were all checked together by brute-force collision
+           testing against the real chip box at several viewport widths, not
+           eyeballed, so treat them as one setting rather than tuning any one
+           alone. overflow: hidden is the hard backstop underneath that
+           math: a label that still doesn't fit at some narrower in-between
+           viewport width ellipsises against the span below instead of
+           spilling past the pill's own rounded edge, and the title
+           attribute in the markup gives the full label back as a native
+           tooltip. */
+        overflow: hidden;
+        /* Below ~1.5cqw of slope the text outgrew the pill's own content
+           width well before font-size hit either end of its clamp --
+           around 800-900px of stage width in particular, where the floor
+           hadn't been reached yet but the pill also wasn't wide enough
+           for a mid-sized font at nineteen characters. A shallower slope
+           (1.2cqw) keeps the floor and the ceiling the same but reaches
+           both sooner, so there is no longer a stretch in the middle
+           where font-size grows faster than the chip it has to fit in. */
+        font-size: clamp(.62rem, 1.2cqw, .92rem);
+        white-space: nowrap;
+        line-height: 1.2;
+        border-radius: 999px;
+        background: rgba(17, 24, 32, .92);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        box-shadow: var(--plane-2-dark);
+        transition: border-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease),
+                    background var(--t-ui) var(--ease);
+      }
+      .eco-node span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .eco-node :is(i, svg) { width: clamp(14px, 2.6cqw, 18px); height: clamp(14px, 2.6cqw, 18px); }
+      .eco-node:hover {
+        border-color: rgba(242, 140, 40, .55);
+        color: var(--on-dark);
+        background: rgba(26, 35, 46, .96);
+      }
+      /* Arriving with the line that reaches them. */
+      .eco-stage.visible .eco-node {
+        opacity: 0;
+        animation: ecoPop 460ms var(--ease) forwards;
+        animation-delay: calc(var(--i) * 40ms + 420ms);
+      }
+      @keyframes ecoPop {
+        from { opacity: 0; transform: translate(-50%, -50%) scale(.88); }
+        to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      }
+    }
+
+    /* Reduced motion: the diagram is the content, so it stays -- the
+       traffic, the heartbeat and the assembly do not. The global
+       guard flattens durations, which would otherwise strand the
+       lines at a hiding dash offset and the chips at opacity 0. */
+    @media (prefers-reduced-motion: reduce) {
+      .eco-stage.visible .eco-line {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+        animation: none;
+      }
+      .eco-stage.visible .eco-pulse { animation: none; opacity: 0; }
+      .eco-stage.visible .eco-hub-ring { animation: none; opacity: 0; }
+      .eco-stage.visible .eco-node {
+        opacity: 1;
+        animation: none;
+      }
+    }
+    /* The centring pull-back belongs to the ring only. Applied at every
+       width it shoved the phone grid's chips half their own size up and
+       to the left, cutting the left column off the screen for anyone
+       with reduced motion turned on. */
+    @media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+      .eco-stage.visible .eco-node { transform: translate(-50%, -50%); }
+    }
+
+    /* ==========================================================
+       PRODUCT SHOWCASE
+
+       Ten modules on a dark ground, each with a screenshot of
+       its own screen out of the running product. Tabs drive a
+       cross-fade and a toast; js/showcase.js also advances them
+       on a timer while the section is in view.
+
+       The zoom and the spotlight point at the panel on that screen
+       which the copy beside it describes. They live inside
+       .showcase-shots together with the images, so they pan and
+       scale WITH the picture rather than drifting off the panel.
+       The cursor is gone: it used to walk to a module row in the
+       sidebar, and there is one module per screen now.
+       ========================================================== */
+    .showcase-layout {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+      margin-top: 2.5rem;
+    }
+    @media (min-width: 992px) {
+      .showcase-layout { grid-template-columns: 14.75rem 1fr; gap: 2rem; align-items: start; }
+    }
+
+    /* ---- Tabs ---------------------------------------------------
+       A scrolling row on narrow screens, a list beside the screen on
+       wide ones. Same buttons, same states. */
+    .showcase-tabs {
+      display: flex;
+      gap: .5rem;
+      overflow-x: auto;
+      padding-bottom: .5rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .showcase-tabs::-webkit-scrollbar { display: none; }
+    /* Below the split layout this is a rail of eight tabs roughly three
+       times wider than the screen, and js/showcase.js slides it to keep
+       the active one in view. The scrollbar is hidden, so the edges are
+       faded instead -- without that there is nothing to say the row
+       continues, and a strip that slides on its own with no visible
+       edge just looks like it is twitching. */
+    .showcase-tabs {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .showcase-tabs { scroll-behavior: auto; }
+    }
+    @media (min-width: 992px) {
+      .showcase-tabs {
+        flex-direction: column;
+        overflow: visible;
+        padding-bottom: 0;
+        /* Ten tabs at the phone rhythm made this column taller than
+           the screen beside it, which then set the height of the whole
+           block. Tighter here because this breakpoint is mouse
+           territory: the 44px target floor in shared.css applies below
+           992px and to coarse pointers, and is untouched. */
+        gap: .2rem;
+        /* All ten fit, so nothing is cut off and nothing should be
+           faded -- a mask here would dim the first and last tab for no
+           reason. */
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+    }
+    .showcase-tab {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .7rem .9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--edge);
+      background: rgba(255, 255, 255, .04);
+      color: var(--on-dark-2);
+      font-family: inherit;
+      font-size: .875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--t-ui) var(--ease), color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease);
+    }
+    @media (min-width: 992px) { .showcase-tab { width: 100%; } }
+
+    /* Both of these must sit AFTER the base .showcase-tab rule above, not
+       beside the breakpoint that motivated them. A media query adds no
+       specificity, so an override written earlier in the file simply loses
+       to the base rule on order -- which is exactly what happened: the
+       padding computed as the base 11.2px at every width while the rules
+       looked correct in their own blocks.
+
+       Wide: tighter, because ten tabs at the phone rhythm made the
+       column taller than the screen beside it and set the height of the
+       whole block. That is mouse territory, so 41px is a fine target.
+
+       Narrow: taller, because there the tabs are the only control this
+       section has and a thumb needs 44px. Padding rather than min-height --
+       as a flex item on the rail the tab keeps its content-driven height
+       and ignores the minimum, which computes correctly and does nothing. */
+    @media (min-width: 992px) {
+      .showcase-tab { padding: .55rem .8rem; font-size: .8125rem; }
+    }
+    @media (max-width: 991px), (pointer: coarse) {
+      .showcase-tab { padding-block: .8rem; }
+    }
+    .showcase-tab :is(i, svg) { width: 17px; height: 17px; flex: 0 0 auto; }
+    .showcase-tab:hover { background: rgba(255, 255, 255, .08); color: var(--on-dark); }
+    .showcase-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .showcase-tab.is-active {
+      background: rgba(242, 140, 40, .14);
+      border-color: rgba(242, 140, 40, .45);
+      color: var(--on-dark);
+    }
+    .showcase-tab.is-active :is(i, svg) { color: var(--color-primary); }
+    /* The autoplay's countdown, drawn on the active tab so the
+       movement is explained before it happens rather than after. */
+    /* The countdown. It has one job -- to say how long this module has
+       left -- so it runs the full width of the tab, sits inside the
+       rounded corners rather than across the flat bottom edge, and
+       carries enough weight and glow to be read at a glance on a dark
+       ground. At 2px hairline it was there but nobody saw it. */
+    .showcase-tab-bar {
+      position: absolute;
+      left: .5rem;
+      right: .5rem;
+      bottom: .35rem;
+      height: 3px;
+      transform: scaleX(0);
+      transform-origin: left;
+      background: linear-gradient(90deg, var(--color-primary), #ffb347);
+      border-radius: 999px;
+      box-shadow: 0 0 10px -1px var(--glow);
+      opacity: 0;
+    }
+    .showcase-tab.is-active .showcase-tab-bar { opacity: 1; }
+    /* linear, not the house curve: a countdown that eased would be
+       lying about how much time is left. */
+    .showcase-tab.is-timing .showcase-tab-bar { animation: scTick var(--sc-dwell, 4s) linear forwards; }
+    @keyframes scTick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    /* ---- The screen ---------------------------------------------
+       Ten screenshots stacked in one frame, one visible at a time.
+
+       This used to be a zoom layer: one composite dashboard with a
+       spotlight box and a cursor drawn on top of it, both
+       counter-scaling by --s so a 2x zoom did not give a 2x cursor.
+       Every tab now has a screenshot of its own module, so there is
+       no region to point at and nothing to zoom into -- the whole
+       image is the module. All of that geometry is gone.
+       ========================================================== */
+    .showcase-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--edge);
+      background: #0b0f14;
+      box-shadow: var(--plane-4-dark);
+      /* Eight of the ten screens are 16:9. The frame follows the
+         majority and holds still; the other two sit inside it with a
+         margin of the frame's own dark ground, which reads as a
+         bezel. The alternative -- a frame that changes ratio per tab
+         -- would shunt the copy underneath it up and down every four
+         seconds. */
+      aspect-ratio: 16 / 9;
+    }
+    /* Keep the whole thing on one screen.
+
+       Filling the column made the frame 740px tall at 1920, and with the
+       heading and the copy under it the section came to 1241px against a
+       1080px viewport -- so the screen and the tabs driving it were never
+       both in view, which is the one thing this section needs.
+
+       Capped against viewport height, because the constraint is the
+       screen and not the layout. The cap goes on WIDTH: the frame's
+       height follows from its width, and a max-height would fight the
+       aspect-ratio above. */
+    @media (min-width: 992px) {
+      .showcase-stage {
+        max-width: min(100%, calc(54vh * 16 / 9));
+        margin-inline: auto;
+      }
+    }
+    /* The zoom layer. --sf is how much harder this screen width has
+       to push before a panel is legible: a crop that reads fine in a
+       900px frame is a blur in a 350px one. The script reads it, caps
+       the result at what still fits the highlighted panel inside the
+       frame, and writes the answer to --s. The spotlight divides by
+       --s so it stays a 2px border at any zoom. */
+    .showcase-shots {
+      position: absolute;
+      inset: 0;
+      --sf: 1;
+      --s: 1;
+      transform: scale(var(--s));
+      transform-origin: var(--ox, 50%) var(--oy, 50%);
+      transition: transform 700ms var(--ease), transform-origin 700ms var(--ease);
+    }
+    @media (max-width: 991px) { .showcase-shots { --sf: 1.25; } }
+    @media (max-width: 640px) { .showcase-shots { --sf: 1.5; } }
+    /* contain rather than cover: these are screenshots of a product,
+       and a crop would cut off the panel the copy is describing --
+       on the two that are not 16:9 it would take about 15% of the
+       screen with it. The fade is carried by opacity; the sliver of
+       scale is there so the incoming screen settles rather than
+       simply appearing, and it is small enough not to read as
+       movement on its own. */
+    .showcase-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 520ms var(--ease), transform 720ms var(--ease);
+    }
+    .showcase-img.is-active { opacity: 1; transform: none; }
+
+    /* The spotlight. Its four numbers are the panel's box, converted
+       from percentages of the screenshot to percentages of the frame
+       by the script -- two of the ten images are not 16:9, so with
+       object-fit: contain they do not fill it. The huge spread shadow
+       dims everything outside the box, which is cheaper and sharper
+       than blurring a second copy of the image. */
+    .showcase-spot {
+      position: absolute;
+      left: var(--sx, 14%);
+      top: var(--sy, 7%);
+      width: var(--sw, 83%);
+      height: var(--sh, 13%);
+      z-index: 1;
+      border: calc(2px / var(--s)) solid var(--color-primary);
+      border-radius: calc(10px / var(--s));
+      box-shadow: 0 0 0 100vmax rgba(8, 11, 15, .55), 0 0 calc(30px / var(--s)) rgba(242, 140, 40, .5);
+      opacity: 0;
+      transition: opacity 420ms var(--ease), left 700ms var(--ease), top 700ms var(--ease),
+                  width 700ms var(--ease), height 700ms var(--ease);
+      pointer-events: none;
+    }
+    .is-lit .showcase-spot { opacity: 1; }
+
+    /* ---- The toast ----------------------------------------------
+       Outside the zoom layer on purpose: it is the product talking,
+       not part of the screenshot, so it should not scale with it. */
+    .showcase-toast {
+      position: absolute;
+      right: 3%;
+      bottom: 5%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      max-width: min(19rem, 62%);
+      padding: .65rem .8rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .97);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-3);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+      pointer-events: none;
+    }
+    .is-toasting .showcase-toast { opacity: 1; transform: none; }
+
+    /* On a phone the frame is about 350px wide and the zoom fills it
+       with the panel, so a toast at the desktop size sat squarely over
+       the figures it was quoting -- on the dashboard tab it hid the
+       present and absent counts it names. Smaller, and flush into the
+       corner, so it reads as a notification arriving over the screen
+       rather than as a label covering it. */
+    @media (max-width: 640px) {
+      .showcase-toast {
+        right: 2%;
+        bottom: 2.5%;
+        max-width: min(13.5rem, 66%);
+        gap: .45rem;
+        padding: .5rem .6rem;
+      }
+      .showcase-toast-icon { width: 22px; height: 22px; }
+      .showcase-toast-icon :is(i, svg) { width: 12px; height: 12px; }
+      .showcase-toast-body b { font-size: .75rem; }
+      .showcase-toast-body span { font-size: .625rem; }
+    }
+    .showcase-toast-icon {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(242, 140, 40, .15);
+      color: var(--flame-ink);
+    }
+    .showcase-toast-icon :is(i, svg) { width: 15px; height: 15px; }
+    .showcase-toast-body { display: flex; flex-direction: column; min-width: 0; }
+    .showcase-toast-body b { font-size: .8125rem; font-weight: 700; color: var(--color-text); }
+    .showcase-toast-body span { font-size: .6875rem; color: var(--color-text-muted); }
+
+    /* ---- The copy beneath ---------------------------------------
+       Without JavaScript every panel is simply stacked and readable;
+       .js is what turns them into one-at-a-time, and the horizontal
+       slide is the switch between them. */
+    .showcase-panels { margin-top: 1.25rem; }
+    /* Every panel shares one grid cell, so the box is as tall as the
+       longest caption. It used to be absolutely positioned inside a fixed
+       6.5rem box, which is two lines on a desktop but five or six on a
+       phone -- the rest ran under the next section and was cut off
+       mid-sentence. */
+    .js .showcase-panels { display: grid; }
+    .js .showcase-panel {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateX(24px);
+      transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+      pointer-events: none;
+    }
+    .js .showcase-panel.is-active { opacity: 1; transform: none; pointer-events: auto; }
+    .js .showcase-panel.is-leaving { transform: translateX(-24px); }
+    .showcase-panel + .showcase-panel { margin-top: 1rem; }
+    .js .showcase-panel + .showcase-panel { margin-top: 0; }
+    .showcase-panel h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: .4rem; }
+    .showcase-panel p { font-size: .9375rem; line-height: 1.65; max-width: 60ch; }
+
+    /* Reduced motion: the whole thing still works, it just stops
+       moving by itself. js/showcase.js drops the autoplay and the
+       cursor, the zoom snaps rather than glides, and clicking a tab
+       still changes the view. */
+    @media (prefers-reduced-motion: reduce) {
+      .showcase-img, .showcase-shots, .showcase-spot, .showcase-toast,
+      .js .showcase-panel { transition: none; }
+      .showcase-img { transform: none; }
+      .showcase-tab.is-timing .showcase-tab-bar { animation: none; }
+      .js .showcase-panel.is-leaving { transform: none; }
+    }
+
+    /* ==========================================================
+       AI SECTION
+
+       A lead-in to #analytics and #automation, so the cards stay
+       quiet: one visualisation, one line, no numbers competing with
+       the two screens below.
+
+       Every animation is gated on .ai-grid.visible, which the shared
+       scroll-reveal adds when the section arrives. That serves two
+       purposes: nothing animates off screen, and the parked start
+       state lives inside the gated rule -- so with JavaScript off,
+       where .visible is never added, each card renders finished
+       rather than blank. The global prefers-reduced-motion guard in
+       shared.css stops all of it.
+       ========================================================== */
+    .ai-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
+      margin-top: 2.5rem;
+    }
+    @media (min-width: 640px) { .ai-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .ai-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .ai-card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--plane-1);
+      transition: box-shadow var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+    }
+    /* One plane on interaction, per the depth rule. */
+    .ai-card:hover { transform: translateY(-2px); box-shadow: var(--plane-2); }
+    .ai-card h3 {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .9375rem;
+      font-weight: 700;
+      margin: .9rem 0 .35rem;
+    }
+    .ai-card h3 :is(i, svg) { width: 17px; height: 17px; color: var(--color-primary); flex: 0 0 auto; }
+    .ai-card p { font-size: .8125rem; line-height: 1.6; color: var(--color-text-muted); }
+
+    /* The visualisation panel. One fixed height for all four so the
+       titles line up across the row however the shapes differ. */
+    /* The panel takes the drawing's shape rather than the drawing
+       floating inside a fixed-height box.
+
+       At 76px tall the chart's 200x62 viewBox scaled to fit the
+       HEIGHT and sat centred at 180px wide whatever the card did --
+       fine at 209px, but 64px of dead space either side on a phone,
+       where the card is 284px.
+
+       Stretching the svg with preserveAspectRatio="none" was the
+       obvious fix and it was a trap, for a reason worth writing down:
+       vector-effect: non-scaling-stroke measures the dash pattern in
+       SCREEN space, while pathLength declares a length in USER space.
+       Put them together and "dasharray: 100" stops meaning "the whole
+       path" as soon as the rendered line is longer than 100px -- the
+       line drew to the end on a 217px desktop card and stopped about
+       70% along on a 289px phone one. The stretch made it worse but
+       was not the cause; the two features simply do not compose.
+
+       So: the box matches the art, and the paths keep pathLength
+       without non-scaling-stroke. The chart fills the panel at any
+       width, the scale stays uniform so the stroke is still even, and
+       a dash of 100 covers exactly the whole line. */
+    .ai-viz {
+      position: relative;
+      aspect-ratio: 200 / 62;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, var(--color-bg-alt), var(--color-bg));
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      /* No padding: aspect-ratio sizes the border box, so any padding
+         here makes the CONTENT box a different shape from the viewBox
+         and the chart goes back to floating in the middle of it. Each
+         visualisation carries its own inset instead -- the chart's is
+         drawn into the path, the other three are centred under their
+         own max-widths. */
+      padding: 0;
+    }
+
+    /* ---- The cards arrive in order -------------------------------
+       A stagger, not four things appearing at once: the row reads
+       left to right, which is how it is written.
+
+       On `translate`, not `transform`. An animation with a fill mode
+       outranks every normal rule for as long as it is filling, so
+       parking the entrance on `transform` would have quietly killed
+       .ai-card:hover's lift for the life of the page. The two
+       properties compose, so each keeps its own job. */
+    .ai-grid.visible .ai-card {
+      animation: aiCardIn 620ms var(--ease) both;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+    @keyframes aiCardIn {
+      from { opacity: 0; translate: 0 14px; }
+      to   { opacity: 1; translate: none; }
+    }
+
+    /* ---- 1. Smart Analytics: the line draws itself ----------------
+       pathLength="100" on the path is what makes this honest. The
+       real path is 201.7 units long and this used to hide it behind
+       a dasharray of 260 -- a round number picked to be "longer than
+       the path" -- so the line reached full length at 78% of the
+       duration and the last 336ms animated nothing at all. Declared
+       as 100, the offset runs 100 -> 0 and the draw ends exactly
+       when the animation does. */
+    .ai-chart { width: 100%; height: 100%; }
+    .ai-grid.visible .ai-chart-line {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: aiDraw 1.4s var(--ease) .15s forwards;
+    }
+    /* The fill follows the line in rather than waiting for it, so the
+       area reads as the consequence of the line and not a second
+       event after it. */
+    .ai-grid.visible .ai-chart-area { opacity: 0; animation: aiFade 700ms var(--ease) .75s forwards; }
+    /* The head of the line.
+       Positioned rather than drawn: the svg is stretched horizontally
+       now, so a <circle> inside it would render as an ellipse that
+       got wider with the card. The line's last point is (196,9) of a
+       200x62 box, which is 98% across and 14.5% down whatever the
+       stretch -- so the same mark in CSS lands in the same place and
+       stays round.
+
+       The ring is ::after on the same element, scaled out from under
+       the dot. The old ping animated the r attribute, which makes the
+       browser re-resolve the circle's geometry every frame; this is a
+       transform. */
+    .ai-viz--chart { position: relative; }
+    .ai-chart-head {
+      position: absolute;
+      left: 98%;
+      top: 14.5%;
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      opacity: 0;
+    }
+    .ai-chart-head::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1.5px solid var(--color-primary);
+      opacity: 0;
+    }
+    .ai-grid.visible .ai-chart-head { animation: aiFade 350ms var(--ease) 1.5s forwards; }
+    .ai-grid.visible .ai-chart-head::after { animation: aiPulse 2.8s var(--ease) 1.9s infinite; }
+    @keyframes aiPulse {
+      0%        { opacity: .55; transform: scale(1); }
+      55%, 100% { opacity: 0;   transform: scale(2.6); }
+    }
+
+    /* A segment running the length of the line every few seconds: the
+       one thing in the card that says the figure is still live.
+
+       Deeper than the line, not lighter. The first attempt was white
+       at .6, the usual specular trick -- but on a light ground white
+       over orange just desaturates it, and the travelling segment
+       read as a gap in the data rather than a shine. A darker, more
+       saturated orange reads as intensity moving along the line,
+       which is the thing being described. */
+    .ai-chart-glint {
+      opacity: 0;
+      stroke-dasharray: 14 100;
+      stroke-dashoffset: 14;
+    }
+    .ai-grid.visible .ai-chart-glint { animation: aiGlint 4.6s linear 2.4s infinite; }
+    @keyframes aiGlint {
+      0%        { opacity: 0;   stroke-dashoffset: 14; }
+      8%        { opacity: .8; }
+      36%       { opacity: .8;  stroke-dashoffset: -100; }
+      42%, 100% { opacity: 0;   stroke-dashoffset: -100; }
+    }
+
+    @keyframes aiDraw { to { stroke-dashoffset: 0; } }
+    @keyframes aiFade { to { opacity: 1; } }
+
+    /* ---- 2. Automated Workflows: the queue, still running --------- */
+    .ai-flow {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 170px;
+    }
+    .ai-flow-track {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: var(--color-border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .ai-flow-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--color-primary);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .ai-flow-node {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      /* Resting state is the finished state: without the gated
+         animation below, all three read as done. */
+      transition: background var(--t-ui) var(--ease), color var(--t-ui) var(--ease);
+    }
+    .ai-flow-node :is(i, svg) { width: 14px; height: 14px; }
+    .ai-grid.visible .ai-flow-fill { animation: aiFlowFill 4.2s var(--ease) .3s infinite; }
+    .ai-grid.visible .ai-flow-node {
+      animation: aiFlowNode 4.2s var(--ease) infinite;
+      animation-delay: calc(.3s + var(--i) * .55s);
+    }
+    @keyframes aiFlowFill {
+      0%       { transform: scaleX(0); }
+      38%, 76% { transform: scaleX(1); }
+      92%, 100% { transform: scaleX(0); }
+    }
+    @keyframes aiFlowNode {
+      0%       { background: var(--color-bg); color: var(--color-text-muted); border-color: var(--color-border); }
+      14%, 76% { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+      92%, 100% { background: var(--color-bg); color: var(--color-text-muted); border-color: var(--color-border); }
+    }
+
+    /* ---- 3. Intelligent Insights: readings, and the few that matter -- */
+    .ai-dots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px 7px;
+      width: 100%;
+      max-width: 168px;
+    }
+    .ai-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-border);
+      justify-self: center;
+    }
+    .ai-dots span.is-flag { background: var(--color-primary); }
+    /* A sweep across the field, left to right, one row lagging the
+       next -- the visual of something being read rather than shown.
+       The flagged dots pulse on afterwards and stay. */
+    .ai-grid.visible .ai-dots span {
+      animation: aiScan 3.6s var(--ease) infinite;
+      animation-delay: calc(var(--i) * 55ms);
+    }
+    .ai-grid.visible .ai-dots span.is-flag {
+      animation: aiFlag 3.6s var(--ease) infinite;
+      animation-delay: calc(var(--i) * 55ms);
+    }
+    @keyframes aiScan {
+      0%, 55%, 100% { opacity: .55; transform: scale(1); }
+      18%           { opacity: 1;   transform: scale(1.25); }
+    }
+    @keyframes aiFlag {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(242,140,40,.35); }
+      18%      { opacity: 1; transform: scale(1.5); box-shadow: 0 0 0 4px rgba(242,140,40,0); }
+    }
+
+    /* ---- 4. Faster Decision Making: one sweep, then it rests ------- */
+    .ai-gauge { position: relative; width: 100%; max-width: 132px; }
+    /* Bounded by height as well as width. The svg is 120x64 with a
+       132px cap, so it drew 70px tall and was being clipped by the
+       panel it sits in; now it fits whichever way the panel is
+       tighter. */
+    .ai-gauge svg { width: 100%; height: auto; max-height: 100%; display: block; }
+    .ai-gauge { margin-inline: auto; }
+    /* Inside the arc, not under it: the semicircle's ends reach down to
+       the baseline, so a label sitting below the svg collides with
+       them. Centred on the dial is also how a gauge reads anyway. */
+    .ai-gauge-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 62%;
+      transform: translateY(-50%);
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--flame-ink);
+    }
+    /* pathLength="100" on the arc, for the same reason as the chart
+       line. This used to say "semicircle of radius 44: length is
+       pi*44, near enough 138" and rest at an offset of 19 -- which is
+       86.1% of the real 138.25, so the comment and the number were
+       both approximations of each other. Declared as 100, the rest
+       offset IS the percentage: 14 off means 86% filled, and nobody
+       has to recompute it if the arc ever changes. */
+    .ai-gauge-fill { stroke-dasharray: 100; stroke-dashoffset: 14; }
+    .ai-grid.visible .ai-gauge-fill {
+      stroke-dashoffset: 100;
+      animation: aiSweep 1.6s var(--ease) .25s forwards,
+                 aiGaugeBreathe 5s var(--ease) 2s infinite;
+    }
+    .ai-grid.visible .ai-gauge-label { opacity: 0; animation: aiFade 500ms var(--ease) 1.2s forwards; }
+    @keyframes aiSweep { to { stroke-dashoffset: 14; } }
+    /* A reading that is still being taken, not one that has stopped.
+       Barely over a percent either way -- enough that the dial is
+       alive, not enough to look like it is searching for a value. A
+       gauge that swept back to zero and started again would read as a
+       loading state rather than a result, which is why this moves
+       around the answer instead of away from it. */
+    @keyframes aiGaugeBreathe {
+      0%, 100% { stroke-dashoffset: 14; }
+      50%      { stroke-dashoffset: 15.4; }
+    }
+
+    /* Reduced motion: the guard in shared.css flattens every duration
+       above, which would leave anything parked at opacity 0 or at a
+       hiding dashoffset stuck there. These put the four back to the
+       state the animations were travelling toward. */
+    @media (prefers-reduced-motion: reduce) {
+      .ai-grid.visible .ai-chart-line { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+      .ai-grid.visible .ai-chart-area,
+      .ai-grid.visible .ai-chart-head,
+      .ai-grid.visible .ai-gauge-label { opacity: 1; animation: none; }
+      /* Both of these exist only to move; parked, they are just marks
+         sitting on the line, so they stay hidden rather than frozen
+         mid-travel. */
+      .ai-grid.visible .ai-chart-head::after,
+      .ai-grid.visible .ai-chart-glint { opacity: 0; animation: none; }
+      .ai-grid.visible .ai-gauge-fill { stroke-dashoffset: 14; animation: none; }
+      .ai-grid.visible .ai-flow-fill { transform: scaleX(1); animation: none; }
+      .ai-grid.visible .ai-flow-node {
+        animation: none;
+        background: var(--color-primary);
+        color: #fff;
+        border-color: var(--color-primary);
+      }
+      .ai-grid.visible .ai-dots span { animation: none; opacity: .55; }
+      .ai-grid.visible .ai-dots span.is-flag { opacity: 1; }
+    }
+
+    /* The modules grid uses the same card as a link. Only the link's own
+       defaults are reset -- the card's look, hover and breakpoints are
+       whatever .why-card already says. */
+    .why-card h4, .why-card h3, .why-card h2 { font-size: 0.9375rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .why-card p { font-size: 0.8125rem; color: var(--color-text-muted); }
+
+    /* ========== Integration highlights ========== */
+    .highlight {
+      display: grid;
+      gap: 2rem;
+      align-items: center;
+      padding: 2.5rem 0;
+    }
+    @media (min-width: 992px) {
+      .highlight { grid-template-columns: 1fr 1fr; gap: 4rem; padding: 3.5rem 0; }
+      .highlight.split-reverse > div:first-child { order: 2; }
+      .highlight.split-reverse > div:last-child { order: 1; }
+    }
+    .highlight-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      background: var(--color-primary-light);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .highlight h3, .highlight h2 {
+      font-size: clamp(1.375rem, 3vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+    .highlight p { color: var(--color-text-muted); font-size: 0.9375rem; margin-bottom: 1rem; }
+    .mock-panel {
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    /* Mobile app showcase � simple image display */
+    .app-showcase {
+      max-width: 320px;
+      margin: 0 auto;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      line-height: 0;
+    }
+    .app-showcase img { width: 100%; height: auto; display: block; }
+    .app-showcase--lg { max-width: 380px; }
+
+    /* Mobile apps unified section */
+    .mobile-apps {
+      background: linear-gradient(180deg, #fff 0%, var(--color-bg-alt) 100%);
+    }
+    .mobile-apps-grid {
+      display: grid;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (min-width: 992px) {
+      .mobile-apps-grid { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+    }
+    .mobile-apps-content .section-subtitle { margin-left: 0; max-width: 520px; }
+    /* ---- The six perks -------------------------------------------
+       One column on a phone, two once there is room for two, one again
+       while the copy column is only half a desktop wide, two on a wide
+       screen. Cards are the same height per row and the text wraps
+       inside them rather than stretching the grid. */
+    .mobile-perks {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1.75rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 640px)  { .mobile-perks { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 992px)  { .mobile-perks { grid-template-columns: 1fr; } }
+    @media (min-width: 1280px) { .mobile-perks { grid-template-columns: 1fr 1fr; } }
+
+    .mobile-perk {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 1.05rem 1.1rem;
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      isolation: isolate;
+      transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+    }
+    /* An accent edge that draws itself along the top on hover. */
+    .mobile-perk::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-primary), #ffb347);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 420ms var(--ease);
+    }
+    /* A soft sheen that sweeps across once when the card is hovered. */
+    .mobile-perk::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(105deg, transparent 35%, rgba(242, 140, 40, .09) 50%, transparent 65%);
+      transform: translateX(-100%);
+      transition: transform 700ms var(--ease);
+    }
+    .mobile-perk:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+      border-color: rgba(242, 140, 40, .45);
+    }
+    .mobile-perk:hover::before { transform: scaleX(1); }
+    .mobile-perk:hover::after { transform: translateX(100%); }
+
+    .mobile-perk-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      transition: background var(--transition), color var(--transition), transform 420ms var(--ease), box-shadow var(--transition);
+    }
+    .mobile-perk-icon :is(i, svg) { width: 20px; height: 20px; }
+    .mobile-perk:hover .mobile-perk-icon {
+      background: var(--color-primary);
+      color: #fff;
+      transform: rotate(-6deg) scale(1.08);
+      box-shadow: 0 6px 16px rgba(242, 140, 40, .35);
+    }
+    .mobile-perk h4, .mobile-perk h3, .mobile-perk h2 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; line-height: 1.3; }
+    .mobile-perk p { font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.5; }
+    .mobile-perk > div:last-child { min-width: 0; }
+
+    /* Arrival: the cards rise in one after another when the section scrolls
+       into view. The parked state lives inside the gated rule, so with
+       JavaScript off -- where .visible never lands -- every card is simply
+       there. */
+    .mobile-apps-grid.visible .mobile-perk {
+      animation: perkIn 560ms var(--ease) var(--d, 0ms) backwards;
+    }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(1) { --d: 150ms; }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(2) { --d: 230ms; }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(3) { --d: 310ms; }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(4) { --d: 390ms; }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(5) { --d: 470ms; }
+    .mobile-apps-grid.visible .mobile-perk:nth-child(6) { --d: 550ms; }
+    /* The icon pops in just after its card lands. */
+    .mobile-apps-grid.visible .mobile-perk-icon {
+      animation: perkIconIn 520ms var(--ease) calc(var(--d, 0ms) + 160ms) backwards;
+    }
+    @keyframes perkIn {
+      from { opacity: 0; transform: translateY(18px) scale(.97); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes perkIconIn {
+      from { transform: scale(.4) rotate(-20deg); opacity: 0; }
+      60%  { transform: scale(1.12) rotate(4deg); opacity: 1; }
+      to   { transform: none; opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-apps-grid.visible .mobile-perk,
+      .mobile-apps-grid.visible .mobile-perk-icon { animation: none; }
+      .mobile-perk, .mobile-perk::before, .mobile-perk::after, .mobile-perk-icon { transition: none; }
+      .mobile-perk:hover { transform: none; }
+      .mobile-perk:hover .mobile-perk-icon { transform: none; }
+      .mobile-perk:hover::after { transform: translateX(-100%); }
+    }
+    .mobile-roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+    .mobile-role {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #1a1a1a;
+      color: #fff;
+    }
+    .mobile-role {
+      border: 0;
+      font-family: inherit;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .mobile-role:hover { transform: translateY(-1px); }
+    .mobile-role:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .mobile-role--accent { background: var(--color-primary); }
+
+    /* Parents app slider -- lives inside .app-showcase, in place of the
+       default picture, when the Parents chip is chosen. The frame keeps the
+       ratio its slider was set up with (--ar, from the admin), so nothing
+       jumps as it slides. Every upload is cropped server-side to that exact
+       ratio when it is saved (cms_crop_to_ratio(), cms/home-page.php's
+       appslide_save) -- the stored file already is the right shape, so
+       object-fit:cover here never needs to crop anything at render time,
+       and there is no letterboxing because nothing is ever a mismatched
+       ratio by the time it reaches this markup. */
+    .app-slider { position: relative; overflow: hidden; aspect-ratio: var(--ar, 941 / 1672); background: var(--color-bg-alt); }
+    .app-slider[hidden], .app-showcase img[hidden] { display: none; }
+    .app-slider-track {
+      display: flex;
+      height: 100%;
+      transition: transform 600ms var(--ease);
+    }
+    .app-slider-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; }
+    .app-slider-btn {
+      position: absolute;
+      top: 50%;
+      translate: 0 -50%;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      background: rgba(255, 255, 255, .92);
+      color: #1a1a1a;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity var(--transition), background var(--transition), transform var(--transition);
+    }
+    .app-slider-btn svg { width: 18px; height: 18px; }
+    .app-slider-prev { left: 8px; }
+    .app-slider-next { right: 8px; }
+    .app-slider:hover .app-slider-btn,
+    .app-slider:focus-within .app-slider-btn { opacity: 1; }
+    .app-slider-btn:hover { background: var(--color-primary); color: #fff; }
+    .app-slider-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    @media (hover: none) { .app-slider-btn { opacity: 1; } }
+    .app-slider-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      translate: -50% 0;
+      display: flex;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, .45);
+      line-height: 1;
+    }
+    .app-slider-dot {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      transition: width var(--transition), background var(--transition);
+    }
+    .app-slider-dot.is-active { width: 18px; background: var(--color-primary); }
+    .app-slider-status {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-slider-track { transition: none; }
+    }
+
+    /* Testimonials � 4 per row */
+    .testimonials-cta {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    /* Phone: one swipeable row instead of six stacked video cards, which
+       ran to about 2,000px. Each card is 84% wide so the next one peeks in
+       from the edge -- the cue that the row scrolls. It bleeds to the
+       screen edge (negative margin against the container's 1.25rem) and
+       pads back in, so the first and last card still line up with the
+       text above. Scoped to the homepage; videos.php keeps its grid. */
+    @media (max-width: 639px) {
+      .testimonials .testimonial-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 84%;
+        gap: .9rem;
+        margin-inline: -1.25rem;
+        padding: .25rem 1.25rem 1rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 1.25rem;
+        scrollbar-width: none;
+      }
+      .testimonials .testimonial-grid::-webkit-scrollbar { display: none; }
+      .testimonials .testimonial-grid > * { scroll-snap-align: start; }
+      .testimonials .testimonials-cta { margin-top: 1rem; }
+    }
+    .testimonials-cta p {
+      font-size: 1.0625rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1rem;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .testimonials-cta strong { color: var(--color-text); font-weight: 800; }
+    .btn-videos {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--color-primary);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(242,140,40,.4);
+    }
+    .btn-videos:hover { background: var(--color-primary-dark); transform: translateY(-2px); }
+    .mock-table {
+      width: 100%;
+      font-size: 0.6875rem;
+      border-collapse: collapse;
+    }
+    .mock-table th, .mock-table td {
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .mock-table th { background: var(--color-bg-alt); font-weight: 600; }
+    .status-pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* ========== Testimonials ========== */
+    /* ground now set by .section--alt in the markup */
+    /* Testimonial video cards — see css/video-cards.css */
+
+    /* ========== App CTA banner ========== */
+    /* The .app-cta block that lived here (store badges, phone shot, QR card)
+       was removed: no markup on any page has referenced it since before this
+       work began, and its "QR code" was a repeating-conic-gradient standing
+       in for a real one. Dead styling for a section that no longer exists. */
+
+    /* ========== Footer ========== */
+    .footer {
+      background: var(--color-bg-alt);
+      padding: 3.5rem 0 0;
+      border-top: 1px solid var(--color-border);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding-bottom: 2.5rem;
+    }
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 992px) { .footer-grid { grid-template-columns: 1.4fr repeat(4, 1fr); } }
+    .footer-brand p {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin: 0.75rem 0 1rem;
+      max-width: 260px;
+      line-height: 1.6;
+    }
+    .social-links { display: flex; gap: 0.75rem; }
+    .social-links a {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .social-links a:hover { color: var(--color-primary); border-color: var(--color-primary); }
+    .footer-col h5,  .footer-col h2 {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      color: var(--color-text);
+    }
+    .footer-col ul { display: flex; flex-direction: column; gap: 0.5rem; }
+    .footer-col a {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+    .footer-col a:hover { color: var(--color-primary); }
+    .footer-contact li {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+    .footer-bottom {
+      border-top: 1px solid var(--color-border);
+      padding: 1.25rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--color-text-light);
+    }
+    @media (min-width: 768px) {
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+    }
+    /* ========== Reveal animation ========== */
+    /* .reveal now lives in shared.css so every page shares the same
+       journey, and it is gated on .js there. */
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+.app-cta-inner > * { position: relative; z-index: 1; }
+.app-cta-inner::after {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; opacity: .055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+    /* Captions inside the analytics cards sit at 10-11px, which is below
+       comfortable reading size on a phone. Raise them to 12px under 640px
+       only; the desktop mock-ups keep their original proportions.
+       The automation and workflow panels this also covered have gone. */
+    @media (max-width: 640px) {
+      .activity-item span,
+      .analytics-metric small { font-size: 0.75rem; }
+    }

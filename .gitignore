@@ -1,0 +1,41 @@
+# Secrets — never commit
+.env
+
+# CMS-writable runtime upload directories (admin-uploaded media).
+# These change independently of code and include large binaries
+# (video-testimonials alone is 250MB+) that don't belong in git history.
+# The files themselves are untouched on disk — this only stops git from
+# tracking them.
+/uploads/
+/assets/blog-thumbnail/
+/assets/team-photos/
+/assets/thumbnail/
+/assets/video-testimonials/
+/assets/case-study-thumbnail/
+/assets/branding/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+
+# Claude Code session-local state — not project code
+.claude/
+
+# PHP runtime error logs
+error_log
+*/error_log
+*/*/error_log
+
+# Throwaway measurement harnesses written into the webroot during testing.
+# They are deleted after each run; this stops one slipping into a commit.
+/_*.html
+
+# A separate site that lives beside this one on the server (public_html/eduportal.pk/CollegePortal).
+# Not part of this repository; ignoring it keeps cPanel Git Version Control
+# from seeing uncommitted changes and refusing to deploy.
+/CollegePortal/
+
+# Standalone pages that exist only on the server (not part of this repository).
+/eduportal_privacy_policy.html
+/f-kohsar-school-college.html
+/f-shamim-grammar-school.html

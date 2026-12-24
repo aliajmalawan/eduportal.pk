@@ -1,0 +1,16 @@
+---
+# cPanel Git Version Control -> "Deploy HEAD Commit".
+#
+# Copies the repository's tracked files into the live web root. It never
+# deletes anything there (no --delete), so uploads, .env, error logs and other
+# files that only exist on the server are left alone.
+#
+# Not copied: .git, this file, tests, SQL dumps and migration scripts, docs,
+# zip archives and error logs.
+#
+# DEPLOYPATH must be the document root of eduportal.pk. Confirm it in
+# cPanel > Domains > "Document Root" before the first deploy.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/smsknowc/public_html/
+    - /usr/bin/rsync -rlpt --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='.env.example' --exclude='tests/' --exclude='*.sql' --exclude='*.md' --exclude='*.zip' --exclude='error_log' ./ $DEPLOYPATH

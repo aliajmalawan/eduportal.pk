@@ -1,0 +1,780 @@
+:root {
+  --color-primary: #f28c28;
+  --color-primary-dark: #d97a1f;
+  --color-primary-light: #fff4e6;
+  --color-text: #1a1a1a;
+  --color-text-muted: #666666;
+  --color-text-light: #888888;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f9fafb;
+  --color-border: #e8eaed;
+  --color-dark: #0f1419;
+  --color-dark-card: #1a2332;
+  --font: 'Inter', system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.04);
+  --shadow-md: 0 8px 30px rgba(0,0,0,.08);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.12);
+  --container: 1200px;
+  /* Now resolves to the house curve at UI speed (220ms). Every existing
+     var(--transition) in the codebase picks this up, which puts the whole
+     site on one easing without touching each component. Custom properties
+     resolve at computed-value time, so referencing --t-ui/--ease declared
+     further down this same block is fine. */
+  --transition: var(--t-ui) var(--ease);
+
+  /* Spacing scale (4px base) — plumbing for the pages still to come;
+     nothing below yet consumes this, existing spacing is untouched. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Type scale — same status as the spacing scale above. */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --fs-2xl: clamp(1.875rem, 1.4rem + 1.8vw, 2.5rem);
+  --fs-3xl: clamp(2.25rem, 1.6rem + 2.6vw, 3rem);
+  --fs-4xl: clamp(2.75rem, 1.8rem + 3.8vw, 4rem);
+  --fs-5xl: clamp(3.25rem, 2rem + 5vw, 5rem);
+
+  /* House-style primitive proven on careers.css/team.css's dark CTA bands. */
+  --gradient-dark-band: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+
+  /* ==========================================================
+     PRACTICAL LIGHT — cinematic direction tokens (Step 3)
+     Additive. Nothing above this comment changed; the brand
+     orange, dark band and Inter are carried forward as-is.
+     ========================================================== */
+
+  /* Ground scale — the unlit set. --color-dark and --color-dark-card
+     above are the same values as ink-800/ink-600; the scale fills in
+     the stops between them so depth can be expressed at all. */
+  --ink-900: #080b0f;
+  --ink-850: #0b1015;
+  --ink-800: #0f1419;
+  --ink-700: #151d28;
+  --ink-600: #1a2332;
+  --ink-500: #24303f;
+  --ink-400: #33414f;
+
+  /* Practical — the light the product throws. --color-primary is flame. */
+  --flame: #f28c28;
+  --flame-dim: #d97a1f;
+  --flame-soft: #ffb46b;
+  /* The accent when it has to be TEXT. #f28c28 on white measures 2.45:1,
+     which fails WCAG AA even at large sizes (needs 3.0), so the brand
+     orange cannot carry headline or body copy on a light ground. This
+     shade is the same hue family at 4.61:1 -- it passes AA at any size.
+     Use --flame for fills and marks; use this whenever it is a letterform. */
+  --flame-ink: #b35f0d;
+  --glow: rgba(242, 140, 40, .30);
+
+  /* Counter-light — screen spill. Atmosphere only, never a UI accent:
+     the moment this appears on a control the site has two accents and
+     neither reads as "act". */
+  --screen: #6f9fc4;
+  --screen-deep: #2d4a63;
+
+  /* Type on dark ground */
+  --on-dark: #f7f9fb;
+  --on-dark-2: #b8c3cf;
+  --on-dark-3: #7d8894;
+  --edge: rgba(255, 255, 255, .09);
+  --edge-2: rgba(255, 255, 255, .05);
+
+  /* Semantic — deliberately NOT the brand orange, or a warning becomes
+     indistinguishable from a call to action. */
+  --ok: #2e8b57;
+  --warn: #c9821f;
+  --bad: #c1443c;
+
+  /* Motion. One curve — already the only cubic-bezier in this codebase,
+     from the nav underline — and four durations replacing the six
+     ad-hoc values that were in use. */
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --t-tap: 120ms;
+  --t-ui: 220ms;
+  --t-reveal: 420ms;
+  --t-scene: 640ms;
+
+  /* Depth planes. Elevation is a statement about importance, so an
+     element may only ever move one plane on interaction. */
+  --plane-1: 0 1px 2px rgba(15, 23, 42, .06);
+  --plane-2: 0 4px 14px rgba(15, 23, 42, .08);
+  --plane-3: 0 14px 40px rgba(15, 23, 42, .12);
+  --plane-4: 0 24px 70px rgba(8, 11, 15, .28), 0 0 60px -14px var(--glow);
+  --plane-1-dark: 0 1px 2px rgba(0, 0, 0, .5);
+  --plane-2-dark: 0 4px 14px rgba(0, 0, 0, .5);
+  --plane-3-dark: 0 14px 40px rgba(0, 0, 0, .6);
+  --plane-4-dark: 0 24px 70px rgba(0, 0, 0, .65), 0 0 60px -14px var(--glow);
+
+  /* Composition */
+  --band: clamp(3rem, 7vw, 5.5rem);
+  --read: 66ch;
+  --frame-radius: 14px;
+
+  /* Display face. Inter stays for everything read or operated; Archivo
+     carries headlines only, never below 1.4rem. */
+  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--color-text);background:var(--color-bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{text-decoration:none;color:inherit;transition:color var(--transition)}
+ul{list-style:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 1.25rem}
+/* Large desktop. At 1920px a 1200px container leaves 360px of dead margin
+   each side; the product visuals can use some of it. Running text is capped
+   at 66ch independently, so lines never get longer -- only the media does. */
+@media (min-width: 1600px) { :root { --container: 1320px; } }
+@media (min-width: 1920px) { :root { --container: 1400px; } }
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;font-size:.9375rem;font-weight:600;border-radius:999px;transition:transform var(--transition),background var(--transition)}
+.btn-primary{background:var(--color-primary);color:#fff;box-shadow:0 4px 14px rgba(242,140,40,.35)}
+.btn-primary:hover{background:var(--color-primary-dark);transform:translateY(-2px)}
+.btn-dark{background:#1a1a1a;color:#fff;border-radius:999px;padding:.65rem 1.35rem;font-weight:600;transition:background var(--transition),transform var(--transition),box-shadow var(--transition)}
+.btn-dark:hover{background:#333;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn-ghost{font-weight:500;color:var(--color-text)}
+.btn-ghost:hover{color:var(--color-primary)}
+/* Secondary action on a dark band. Used 28 times across the site but only
+   ever defined inside .faq-cta and .fd-cta, so the same class rendered as
+   an unstyled link anywhere else. Promoted here to match those two. */
+.btn-outline-light{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.75rem 1.5rem;font-size:.9375rem;font-weight:600;border-radius:999px;
+  border:2px solid rgba(255,255,255,.35);color:#fff;
+  transition:border-color var(--transition),background var(--transition),transform var(--transition)}
+.btn-outline-light:hover{border-color:#fff;background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1rem 0;transition:background var(--transition),box-shadow var(--transition)}
+.navbar.scrolled{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 8px rgba(0,0,0,.04);padding:.65rem 0}
+.navbar:has(.mobile-menu.open){background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.navbar-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.25rem}
+.logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain}
+.nav-links{display:none;align-items:center;gap:1.75rem}
+.nav-links a{position:relative;font-size:.9375rem;font-weight:500;color:var(--color-text-muted);transition:color .25s ease}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--color-primary);transition:width .3s cubic-bezier(.22,.61,.36,1)}
+.nav-links a:hover,.nav-links a.active{color:var(--color-text)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-actions{display:none;align-items:center;gap:1rem}
+.nav-toggle{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:8px}
+@media(min-width:992px){.nav-links,.nav-actions{display:flex}.nav-toggle{display:none}}
+.mobile-menu{position:fixed;inset:0;top:60px;background:#fff;padding:1.5rem;z-index:999;transform:translateX(100%);transition:transform var(--transition);display:flex;flex-direction:column;gap:.5rem}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-menu a{padding:.875rem;font-weight:500;border-radius:8px}
+.mobile-menu a:hover{background:var(--color-bg-alt)}
+.mobile-menu .btn{margin-top:1rem;width:100%}
+.page-hero{padding:8rem 0 4rem;text-align:center;background:linear-gradient(180deg,#fff,var(--color-bg-alt))}
+/* 700, not 800: h1 resolves to Archivo (var(--font-display)), which is only
+   loaded at weights 600/700 — 800 would make the browser synthesize a fake
+   bold (worse rendering, wasted CPU) instead of loading a third font file. */
+.page-hero h1{font-size:var(--fs-3xl);font-weight:700;letter-spacing:-.03em;margin-bottom:.85rem;text-wrap:balance}
+.page-hero p{color:var(--color-text-muted);max-width:640px;margin:0 auto;font-size:1.0625rem;line-height:1.7}
+.section-label{display:inline-block;font-size:.8125rem;font-weight:600;color:var(--color-primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+/* .section padding is defined once in the hierarchy block below. */
+.footer{background:var(--color-bg-alt);padding:3.5rem 0 0;border-top:1px solid var(--color-border)}
+.footer-grid{display:grid;gap:2rem;padding-bottom:2.5rem}
+@media(min-width:640px){.footer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:992px){.footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}}
+.footer-brand p{font-size:.875rem;color:var(--color-text-muted);margin:.75rem 0 1rem;max-width:260px}
+.footer-col h5, .footer-col h2{font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1rem}
+.footer-col ul{display:flex;flex-direction:column;gap:.5rem}
+.footer-col a{display:inline-block;font-size:.875rem;color:var(--color-text-muted);transition:color var(--transition),transform var(--transition)}
+.footer-col a:hover{color:var(--color-primary);transform:translateX(3px)}
+.footer-contact li{display:flex;gap:.5rem;align-items:flex-start;font-size:.875rem;color:var(--color-text-muted)}
+.footer-contact a{display:inline-block;color:var(--color-text-muted);transition:color var(--transition),transform var(--transition)}
+.footer-contact a:hover{color:var(--color-primary);transform:translateX(3px)}
+.footer-bottom{border-top:1px solid var(--color-border);padding:1.25rem 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;font-size:.8125rem;color:var(--color-text-muted)}
+
+/* .social-links was previously only defined per-page (contact.css,
+   blog-post.css, index.css, pricing.css each redeclared it identically) —
+   it belongs here since it renders in the footer on every page, and pages
+   that didn't happen to load one of those four files got unstyled icons. */
+.social-links{display:flex;gap:.75rem}
+.social-links a{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--color-border);color:var(--color-text-muted);transition:color var(--transition),border-color var(--transition),transform var(--transition),box-shadow var(--transition)}
+.social-links a:hover{color:var(--color-primary);border-color:var(--color-primary);transform:translateY(-2px);box-shadow:0 6px 16px rgba(242,140,40,.18)}
+
+/* ── Reusable "house style" primitives (proven on careers.css/team.css,
+   generalized here so later pages can reuse rather than re-author) ── */
+
+/* Bordered stat card with a circular icon badge. */
+.stat-card{display:flex;align-items:center;gap:.85rem;padding:.9rem 1.1rem;background:#fff;border:1px solid var(--color-border);border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.stat-card-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;border-radius:50%;background:var(--color-primary-light);color:var(--color-primary)}
+.stat-card-icon i,.stat-card-icon svg{width:20px;height:20px}
+.stat-card-text{min-width:0}
+.stat-card-value{display:block;font-size:1.5rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--color-primary);overflow-wrap:anywhere}
+.stat-card-label{display:block;margin-top:.1rem;font-size:.6875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-muted)}
+
+/* Pill button with a circular icon that slides + inverts color on hover. */
+.btn-pill-accent{display:inline-flex;align-items:center;gap:.75rem;padding:.5rem .5rem .5rem 1.5rem;border-radius:999px;border:1.5px solid var(--color-border);background:#fff;color:var(--color-text);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.05);transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.btn-pill-accent:hover{border-color:var(--color-primary);box-shadow:0 12px 28px rgba(242,140,40,.22);transform:translateY(-2px)}
+.btn-pill-accent-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:50%;background:var(--color-primary-light);color:var(--color-primary);transition:background .25s ease,color .25s ease,transform .25s ease}
+.btn-pill-accent:hover .btn-pill-accent-icon{background:var(--color-primary);color:#fff;transform:translateX(3px)}
+.btn-pill-accent-icon i,.btn-pill-accent-icon svg{width:16px;height:16px}
+
+/* Card that lifts with a deepening shadow on hover — flat color-only hovers
+   elsewhere in the codebase are the pattern this replaces going forward. */
+.hover-lift{transition:transform .3s ease,box-shadow .3s ease}
+.hover-lift:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+
+/* ==============================================================
+   PRACTICAL LIGHT — global behaviour (Step 3)
+   ============================================================== */
+
+/* Focus is always visible. This product is admin-adjacent; keyboard
+   users are not an edge case. :focus-visible only paints for keyboard
+   and assistive navigation, so mouse users see no change. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--flame-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Reduced motion is a hard stop, not a softening.
+   The site carries ~1,338 scroll-reveal elements and previously had a
+   single prefers-reduced-motion guard, so almost every animation ran
+   regardless of the visitor's stated preference. This disables motion
+   outright AND forces anything parked at opacity:0 by a reveal class to
+   its resting state -- without that second rule, killing the transition
+   would leave the content permanently invisible. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal, .reveal-fd, .reveal-cs,
+  .reveal.visible, .reveal-fd.visible {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* Display face — Archivo carries headlines only.
+   Applied by role rather than to bare h1/h2: several stylesheets set h2 at
+   1rem-1.25rem for small card and footer headings, and Archivo tightens
+   apertures for impact, which becomes a legibility cost at those sizes.
+   The rule is "no display face below 1.4rem", so only the display roles
+   -- all of which clamp above that -- take it. */
+h1,
+.section-title,
+.hero-title,
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -.035em;
+}
+
+/* ==============================================================
+   Texture, depth and the product frame
+   ============================================================== */
+
+/* Grain. Not nostalgia: 8-bit gradients band visibly on dark grounds,
+   and a ~5% noise layer is the standard fix. Costs no request -- the
+   noise is an inline SVG filter, not an image file. */
+.ep-grain { position: relative; }
+.ep-grain > * { position: relative; z-index: 1; }
+.ep-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The ruled register — the attendance register and timetable grid every
+   school office already runs on. Held at 3% so it reads as structure,
+   not as a pattern. Subject-specific texture, not borrowed from film. */
+.ep-ruled { position: relative; }
+.ep-ruled > * { position: relative; z-index: 1; }
+.ep-ruled::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(255,255,255,.055) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(to right,  rgba(255,255,255,.032) 0 1px, transparent 1px 88px);
+}
+
+/* Dark band — the house primitive, now with motivated light in it.
+   The warm source sits upper-right, the cool spill opposite it. */
+.ep-band {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 78% 18%, rgba(242,140,40,.14) 0%, transparent 55%),
+    radial-gradient(90% 70% at 12% 88%, rgba(45,74,99,.32) 0%, transparent 60%),
+    var(--gradient-dark-band);
+  color: var(--on-dark);
+}
+.ep-band h1, .ep-band h2, .ep-band h3, .ep-band .section-title { color: var(--on-dark); }
+.ep-band p, .ep-band .section-subtitle { color: var(--on-dark-2); }
+
+/* Product frame. The screen is plane 4 and the only element that glows,
+   because it is the motivated light source in every composition. */
+.ep-frame {
+  position: relative;
+  border-radius: var(--frame-radius);
+  padding: .5rem;
+  background: linear-gradient(150deg, rgba(255,255,255,.10), rgba(255,255,255,.02));
+  box-shadow: var(--plane-4-dark);
+}
+.ep-frame > img,
+.ep-frame > .ep-frame-in {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--frame-radius) - 4px);
+  overflow: hidden;
+}
+
+/* Focus pull — the reveal. Opacity, a 10px rise and a 2px defocus, which
+   reads as a camera finding its subject rather than a panel sliding in.
+   Parked state only applies where JS can remove it (see .is-lit): with
+   JS off the content must already be at rest. */
+.js .ep-pull { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(2px); }
+.js .ep-pull.is-lit {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity var(--t-reveal) var(--ease),
+    transform var(--t-reveal) var(--ease),
+    filter var(--t-reveal) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .ep-pull { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+
+/* ==============================================================
+   VISUAL HIERARCHY (Step 4)
+
+   Measured before writing: the stylesheets carried seven different
+   section paddings, three competing clamps for the same section-title
+   role, ten-plus arbitrary max-widths, and 51 text-align:center rules
+   against 13 left. The ten-step --fs-* scale declared in this file was
+   consumed exactly once. This activates the scale, gives sections one
+   rhythm, and adds composition variants so pages stop looking uniform.
+   ============================================================== */
+
+/* ---- 1. Vertical rhythm ----------------------------------------
+   One band scale with two modifiers, replacing seven ad-hoc paddings.
+   Scales with the viewport so pacing survives on a phone. */
+.section { padding: var(--band) 0; }
+.section--tight { padding: calc(var(--band) * .6) 0; }
+.section--loose { padding: calc(var(--band) * 1.35) 0; }
+
+/* ---- 2. Section transitions ------------------------------------
+   Consecutive sections need to read as separate scenes. Alternating
+   ground does that without a divider line, and the dark variant is
+   reserved for the page's single ask (beat 5 of the arc). */
+.section--alt { background: var(--color-bg-alt); }
+/* Two alt grounds in a row read as one long block and the transition is
+   lost. Sections here can be conditionally absent -- the Google reviews
+   band renders only once reviews have synced -- so the rhythm has to
+   survive whatever actually renders, rather than being hand-tuned to one
+   arrangement. */
+.section--alt + .section--alt { background: var(--color-bg); }
+.section--dark {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 78% 18%, rgba(242,140,40,.14) 0%, transparent 55%),
+    radial-gradient(90% 70% at 12% 88%, rgba(45,74,99,.32) 0%, transparent 60%),
+    var(--gradient-dark-band);
+  color: var(--on-dark);
+}
+.section--dark .section-title,
+.section--dark h2, .section--dark h3 { color: var(--on-dark); }
+.section--dark .section-subtitle,
+.section--dark p { color: var(--on-dark-2); }
+
+/* ---- 3. Typography hierarchy -----------------------------------
+   The section headline resolves to one token instead of three clamps,
+   and steps up: the old ceiling of 2.125rem sat too close to the body
+   copy for the headline to lead. */
+.section-title {
+  font-size: var(--fs-2xl);
+  /* 700, not 800 — see the note on .page-hero h1: Archivo only loads
+     600/700, so 800 forces a synthesized (faux) bold here too. */
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.section-subtitle {
+  margin-top: .75rem;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  max-width: var(--read);
+  color: var(--color-text-muted);
+}
+/* Measure control. A centred subtitle still centres; what changes is
+   that its line length is now governed by characters, not by whichever
+   pixel value the page author picked. */
+.section-header .section-subtitle { margin-left: auto; margin-right: auto; }
+
+/* ---- 4. Headline -> support -> visual -> CTA --------------------
+   The relationship is expressed as spacing: each step down the chain
+   sits closer to what it belongs to than to what follows it. */
+.section-header { text-align: center; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+.section-label + .section-title,
+.section-label + h2 { margin-top: .25rem; }
+.section-title + .section-subtitle { margin-top: .75rem; }
+
+/* ---- 5. Composition variants -----------------------------------
+   Centred stays the default so existing pages are untouched. These are
+   opt-in, and exist so that not every section is the same picture. */
+.section-header--left { text-align: left; }
+.section-header--left .section-subtitle { margin-left: 0; margin-right: 0; }
+
+/* Title left, supporting copy right — for sections where the subtitle
+   is doing real explanatory work rather than acting as a caption. */
+.section-header--split { text-align: left; display: grid; gap: .5rem 3rem; }
+@media (min-width: 992px) {
+  .section-header--split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .section-header--split .section-label,
+  .section-header--split .section-title { grid-column: 1; }
+  .section-header--split .section-subtitle {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    align-self: end;
+  }
+}
+
+/* ---- 6. CTA hierarchy ------------------------------------------
+   btn-primary and btn-dark were both carrying primary weight across the
+   site (89 and 29 uses), so no section stated one clear ask. The row
+   below fixes the relationship: first child leads, the rest recede. */
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: center;
+}
+.cta-row--center { justify-content: center; }
+/* The note is flex-basis:100%, so it drops to its own line and, with no
+   alignment of its own, sat hard left under a row of centred buttons.
+   Scoped to the centred variant so it follows whatever the row does. */
+.cta-row--center .cta-note { text-align: center; }
+.cta-row .btn + .btn { font-weight: 500; }
+.cta-note {
+  flex-basis: 100%;
+  font-size: .85rem;
+  color: var(--color-text-muted);
+  margin: .25rem 0 0;
+}
+.section--dark .cta-note { color: var(--on-dark-3); }
+/* A split header with no supporting copy has nothing for the right
+   column, so it falls back to a single track instead of reserving an
+   empty one. :has() is ignored where unsupported, which leaves the
+   two-column rule in place -- the same result as before this rule. */
+@media (min-width: 992px) {
+  .section-header--split:not(:has(.section-subtitle)),
+  .fd-section-header--split:not(:has(p)) { grid-template-columns: 1fr; }
+}
+
+/* Section next-step link. Deliberately not a button: mid-funnel sections
+   need a path onward without competing with the page's primary ask. */
+.section-next{margin:2rem 0 0;text-align:center}
+.section-next a{display:inline-flex;align-items:center;gap:.4rem;font-size:.9375rem;
+  font-weight:600;color:var(--flame-ink);transition:gap var(--transition),color var(--transition)}
+.section-next a:hover{gap:.7rem;color:var(--color-primary-dark)}
+.section-next i{width:16px;height:16px}
+.section--dark .section-next a{color:var(--flame-soft)}
+
+/* In-page links glide rather than jump, and land below the fixed navbar
+   instead of under it. The reduced-motion block above already forces
+   scroll-behavior back to auto with !important. */
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+
+/* Pressed state. Buttons lifted on hover but gave nothing back on the
+   press itself, which on a phone -- where there is no hover -- meant no
+   feedback at all between the tap and the next page. A quick settle down
+   reads as the button taking the tap. After the :hover rules on purpose,
+   so the press wins while the pointer is still over the button. */
+.btn:active,
+.btn-primary:active {
+  transform: translateY(0) scale(.97);
+  transition-duration: 90ms;
+}
+
+/* Inner-page heroes arrive instead of appearing. Each line rises 12px in
+   reading order. The h1 moves but never fades: it is usually the page's
+   largest paint, and starting it at opacity 0 would hold back LCP for the
+   length of the animation. Everything else fades in with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero .container > * { animation: epHeroIn 620ms var(--ease) both; }
+  .page-hero .container > h1 { animation-name: epHeroRise; }
+  .page-hero .container > :nth-child(2) { animation-delay: 70ms; }
+  .page-hero .container > :nth-child(3) { animation-delay: 140ms; }
+  .page-hero .container > :nth-child(n+4) { animation-delay: 210ms; }
+}
+@keyframes epHeroIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes epHeroRise {
+  from { transform: translateY(12px); }
+  to   { transform: none; }
+}
+
+/* Scroll reveal — defined here, not in index.css, so every page that
+   includes shared.css gets the same journey. It was previously only in
+   index.css, which meant the .reveal class was inert on every other page.
+   Gated on .js: without scripting nothing parks at opacity 0, so a failed
+   or blocked script leaves the page fully readable rather than blank. */
+.js .reveal, .js .reveal-fd, .js .reveal-cs {
+  opacity: 0;
+  transform: translateY(10px) scale(.985);
+  filter: blur(2px);
+  transition:
+    opacity var(--t-reveal) var(--ease),
+    transform var(--t-reveal) var(--ease),
+    filter var(--t-reveal) var(--ease);
+}
+.js .reveal.visible, .js .reveal-fd.visible, .js .reveal-cs.visible {
+  opacity: 1; transform: none; filter: none;
+}
+
+/* ==============================================================
+   SECTION TRANSITIONS (Step 9)
+
+   The ground alternation from Step 4 gives the page rhythm, but each
+   change was a hard edge, so sections read as stacked panels rather
+   than one continuous scroll. A short gradient carries the previous
+   ground a little way into the next section, which removes the seam
+   without removing the contrast that creates the rhythm.
+
+   Pure CSS on a pseudo-element: no scroll listener, no JavaScript,
+   and nothing to recalculate while scrolling.
+   ============================================================== */
+.section--alt,
+.section--dark { position: relative; }
+
+/* Entering an alt band from white: the white bleeds down into it. */
+.section--alt::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3.5rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--color-bg), transparent);
+}
+/* Two alt bands in a row already share a ground (the adjacency rule turns
+   the second white), so the seam there needs no softening. */
+.section--alt + .section--alt::before { background: none; }
+
+/* Leaving an alt band back to white. */
+.section--alt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5rem;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-bg), transparent);
+}
+
+/* The dark closing band is the one deliberate hard cut on the page: it is a
+   change of scene, and softening it would weaken the arrival. It gets a thin
+   warm keyline instead, so the edge reads as intentional. */
+.section--dark { border-top: 1px solid rgba(242, 140, 40, .28); }
+
+/* Anything the section paints itself must sit above the bleed. */
+.section--alt > *,
+.section--dark > * { position: relative; z-index: 1; }
+
+/* ==============================================================
+   NAVIGATION (Step 10)
+   ============================================================== */
+
+/* Skip link — off-screen until focused, then a real, visible control. */
+.skip-link {
+  position: fixed;
+  top: .5rem;
+  left: .5rem;
+  z-index: 1100;
+  padding: .6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-dark);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 600;
+  transform: translateY(-150%);
+  transition: transform var(--transition);
+}
+.skip-link:focus { transform: translateY(0); outline: 2px solid var(--flame-soft); outline-offset: 2px; }
+.skip-target { display: block; height: 0; overflow: hidden; }
+.skip-target:focus { outline: none; }
+
+/* Sticky bar. The padding change on scroll alters the header's height, which
+   the mobile panel has to track — hence the custom property below. */
+.navbar { --nav-h: 4.5rem; }
+.navbar.scrolled { --nav-h: 3.75rem; }
+
+/* Active state. The underline alone read as a hover leftover; weight and
+   colour make the current page unmistakable, and aria-current carries the
+   same information to screen readers. */
+.nav-links a.active { color: var(--color-text); font-weight: 600; }
+.nav-links a::after { background: var(--color-primary); }
+.nav-links a:focus-visible::after { width: 100%; }
+
+.nav-toggle {
+  color: var(--color-text);
+  transition: background var(--transition), color var(--transition);
+}
+.nav-toggle:hover { background: var(--color-bg-alt); }
+.nav-toggle[aria-expanded="true"] { background: var(--color-bg-alt); }
+
+/* Mobile panel.
+   - top follows the real header height rather than a hardcoded 60px, which
+     was wrong the moment the bar shrank on scroll.
+   - visibility (not just transform) so links inside a closed panel cannot be
+     reached by Tab; a keyboard user was previously able to focus items sitting
+     off-screen.
+   - overflow-y so a long menu on a short phone can still be scrolled. */
+.mobile-menu {
+  top: var(--nav-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  visibility: hidden;
+  transition:
+    transform var(--transition),
+    visibility 0s linear var(--t-ui);
+}
+.mobile-menu.open {
+  visibility: visible;
+  transition:
+    transform var(--transition),
+    visibility 0s linear 0s;
+}
+.mobile-menu a { color: var(--color-text); transition: background var(--transition), color var(--transition); }
+/* --flame-ink is calibrated against white (4.61:1); on the warm tint it
+   falls to 4.24:1 and misses AA, so the active row uses the next step
+   down, which clears it at 5.06:1. */
+.mobile-menu a.active {
+  background: var(--color-primary-light);
+  color: #a1550b;
+  font-weight: 600;
+}
+.mobile-menu .btn { margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu { transition: none; }
+  .skip-link { transition: none; }
+}
+
+/* The mobile menu's CTA measured just under 44px. So did two more, found
+   by measuring every button on the homepage at 375, 390, 430, 768, 1024,
+   1366, 1440 and 1920: the hamburger is a 40px square, and the navbar's
+   "Book a Demo" is a 40px pill. Both are the primary touch target in
+   their row on a phone -- a mouse can hit 40px comfortably, a thumb
+   cannot.
+
+   Scoped through .navbar, not written as .nav-toggle, for the same
+   reason the modal rule below is scoped to its overlay: index.css
+   carries its own copy of the whole navbar block, .nav-toggle and
+   .btn-dark included, and it loads after this file. At equal
+   specificity the duplicate simply wins on order, and a plain
+   .nav-toggle rule here measured 40px in the browser however correct it
+   looked in the file. */
+@media (max-width: 991px), (pointer: coarse) {
+  .mobile-menu .btn { min-height: 44px; }
+  .navbar .nav-toggle { width: 44px; height: 44px; }
+  .navbar .btn { min-height: 44px; }
+}
+
+/* Touch targets inside the modals.
+   .btn-modal-submit / .btn-modal-cancel are each defined in five separate
+   stylesheets (demo-modal, feature-detail, index, landing, pricing) and
+   .video-close in three, all at single-class specificity. A matching rule
+   here would lose to whichever page stylesheet loads last, so these are
+   scoped to their overlay to win on specificity instead of order.
+   Measured at 37px on a 390px viewport -- and the submit button is the last
+   control in the lead funnel. */
+@media (max-width: 991px), (pointer: coarse) {
+  .modal-overlay .btn-modal-submit,
+  .modal-overlay .btn-modal-cancel { min-height: 44px; }
+  .video-modal-overlay .video-close { width: 44px; height: 44px; }
+}
+
+/* Target size. The footer links measured 22px tall and the inline "Explore
+   feature" links 24px -- at or under the 24px WCAG 2.5.8 minimum.
+   Deliberately not limited to touch widths: 2.5.8 applies to pointer input
+   generally, so a 21px link is just as hard to hit with a mouse. Padding
+   grows the hit area without changing type size or colour. */
+@media (min-width: 0px) {
+  /* The inline "Ask us for current rates" link on pricing is deliberately
+     not included: WCAG 2.5.8 exempts links inside a sentence, and padding
+     it would break the paragraph's line spacing. */
+  .footer-col a {
+    display: inline-block;
+    padding-block: .3rem;
+  }
+  /* Contact details are the primary action on a phone -- a 23px tall phone
+     number is easy to miss. Job titles are block links in a heading, so
+     padding them costs nothing. */
+  .cs-card-link,
+  .cs-card-body h3 a,
+  .cs-card-body h2 a,
+  .feat-content h3 a,
+  .blog-read-more,
+  .contact-card a,
+  .primary-link,
+  .job-card-main h2 a,
+  .feature-link,
+  .feat-learn-more,
+  .section-next a {
+    display: inline-flex;
+    align-items: center;
+    padding-block: .45rem;
+  }
+}
+
+/* ── Menu Builder dropdowns (header items that have sub-items) ── */
+.nav-item{position:relative;display:flex;align-items:center}
+.nav-heading{font:inherit;font-size:.9375rem;font-weight:500;color:var(--color-text-muted);background:none;border:0;padding:0;cursor:default;display:inline-flex;align-items:center}
+.nav-heading.active{color:var(--color-text)}
+.nav-caret{display:inline-block;width:.42em;height:.42em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);margin-left:.4rem}
+.nav-sub{position:absolute;top:100%;left:-.75rem;min-width:210px;margin-top:.9rem;padding:.5rem;background:#fff;border:1px solid var(--color-border);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.12);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease,visibility .2s;z-index:1001}
+.nav-sub::before{content:"";position:absolute;left:0;right:0;top:-.9rem;height:.9rem}
+.nav-item.has-sub:hover .nav-sub,.nav-item.has-sub:focus-within .nav-sub{opacity:1;visibility:visible;transform:none}
+.nav-links .nav-sub a{display:block;padding:.6rem .85rem;border-radius:8px;white-space:nowrap;color:var(--color-text)}
+.nav-links .nav-sub a::after{display:none}
+.nav-links .nav-sub a:hover,.nav-links .nav-sub a.active{background:var(--color-bg-alt)}
+.mobile-menu .mobile-sub{padding-left:2rem;font-size:.9375rem;color:var(--color-text-muted)}
+.mobile-menu .mobile-heading{padding:.875rem .875rem .25rem;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-muted)}
+@media (prefers-reduced-motion:reduce){.nav-sub{transition:none}}
