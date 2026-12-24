@@ -39,3 +39,33 @@ error_log
 /eduportal_privacy_policy.html
 /f-kohsar-school-college.html
 /f-shamim-grammar-school.html
+
+
+# ---------------------------------------------------------------------------
+# Added after the 2026-12 history cleanup: keep secrets, dumps and archives out.
+# ---------------------------------------------------------------------------
+
+# Secrets: never commit (the .env.example template stays tracked)
+.env.*
+!.env.example
+
+# Archives: source bundles, exports, deploy packages
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Database dumps and backups. Migrations and the legacy scripts/*.sql stay tracked.
+*.sql
+*.sql.gz
+*.dump
+*.bak
+!database/migrations/*.sql
+!scripts/*.sql
+# Safe place for local dumps (contents stay untracked)
+/database/dumps/
+
+# Logs
+*.log

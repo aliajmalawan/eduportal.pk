@@ -233,17 +233,294 @@ function aiblog_encrypt(string $plain): string
     return 'v1:' . base64_encode($iv . $tag . $ct);
 }
 
-function aiblog_decrypt(string $stored): string
+/*
+ * ---------------------------------------------------------------- encryption
+ * compatibility + one-time migration (Option A)
+ *
+ * Before a stable AI_BLOG_SECRET exists, the key is derived from DB_PASS and
+ * DB_NAME as read from the ENVIRONMENT. A production install without a .env
+ * file therefore encrypted with the constant material below ('' password and
+ * the default database name). Moving DB_PASS / DB_NAME into .env changes the
+ * derived key and the stored ciphertext would silently decrypt to ''.
+ *
+ * Decryption therefore tries, in order: the current key, the key derived from
+ * DB_PASS|DB_NAME, and the legacy constant key. Encryption ALWAYS uses the
+ * current key. aiblog_encryption_migrate() re-encrypts legacy values under a
+ * stable AI_BLOG_SECRET (dry-run by default, backed up, idempotent).
+ * Nothing here ever returns, logs or prints a plaintext secret.
+ */
+if (!defined('AIBLOG_ENC_LEGACY_MATERIAL')) {
+    // '' (DB_PASS) | 'eduportal' (default DB_NAME) | version tag: what a server
+    // with no .env produced before the migration.
+    define('AIBLOG_ENC_LEGACY_MATERIAL', '|eduportal|eduportal-ai-blog-v1');
+}
+if (!defined('AIBLOG_ENC_MIN_SECRET_LEN')) {
+    define('AIBLOG_ENC_MIN_SECRET_LEN', 32);
+}
+
+/** Candidate keys in trial order, de-duplicated: name => 32-byte binary key. */
+function aiblog_key_candidates(): array
+{
+    $c = ['current' => aiblog_secret_key()];
+    $extra = [
+        'derived' => hash('sha256', ep_env('DB_PASS', '') . '|' . ep_env('DB_NAME', 'eduportal') . '|eduportal-ai-blog-v1', true),
+        'legacy'  => hash('sha256', AIBLOG_ENC_LEGACY_MATERIAL, true),
+    ];
+    foreach ($extra as $name => $key) {
+        if (!in_array($key, $c, true)) {
+            $c[$name] = $key;
+        }
+    }
+    return $c;
+}
+
+/** Decrypt with exactly one key. null = not decryptable with that key / malformed. */
+function aiblog_decrypt_with(string $stored, string $key): ?string
 {
     if ($stored === '' || !str_starts_with($stored, 'v1:')) {
-        return '';
+        return null;
     }
     $raw = base64_decode(substr($stored, 3), true);
     if ($raw === false || strlen($raw) < 29) {
-        return '';
+        return null;
     }
-    $pt = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', aiblog_secret_key(), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
-    return $pt === false ? '' : $pt;
+    $pt = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+    return $pt === false ? null : $pt;
+}
+
+/**
+ * Decrypt and report which key worked.
+ * 'via': current | derived | legacy | empty | invalid (not a v1 value) | none (no key fits).
+ */
+function aiblog_decrypt_ex(string $stored): array
+{
+    if ($stored === '') {
+        return ['plain' => '', 'via' => 'empty'];
+    }
+    if (!str_starts_with($stored, 'v1:')) {
+        return ['plain' => '', 'via' => 'invalid'];
+    }
+    foreach (aiblog_key_candidates() as $name => $key) {
+        $pt = aiblog_decrypt_with($stored, $key);
+        if ($pt !== null) {
+            return ['plain' => $pt, 'via' => $name];
+        }
+    }
+    return ['plain' => '', 'via' => 'none'];
+}
+
+function aiblog_decrypt(string $stored): string
+{
+    return aiblog_decrypt_ex($stored)['plain'];
+}
+
+/** Is a stable AI_BLOG_SECRET configured? 'ok' | 'missing' | 'weak'. Never returns the secret. */
+function aiblog_enc_secret_state(): string
+{
+    $s = ep_env('AI_BLOG_SECRET', '');
+    if ($s === '') {
+        return 'missing';
+    }
+    return strlen($s) < AIBLOG_ENC_MIN_SECRET_LEN ? 'weak' : 'ok';
+}
+
+function aiblog_enc_table(string $table): string
+{
+    if (!preg_match('/^[a-z0-9_]{1,64}$/i', $table)) {
+        throw new InvalidArgumentException('Invalid table name');
+    }
+    return $table;
+}
+
+/** Rows holding secrets: setting_key => stored ciphertext (read only). */
+function aiblog_enc_rows(string $table): array
+{
+    global $m;
+    $t = aiblog_enc_table($table);
+    $out = [];
+    foreach ($m->rawQuery("SELECT setting_key, setting_value FROM `$t` WHERE is_secret = 1 ORDER BY setting_key") ?: [] as $r) {
+        $out[(string) $r['setting_key']] = (string) $r['setting_value'];
+    }
+    return $out;
+}
+
+/**
+ * Read-only status of every secret row. Never writes. Values are not returned.
+ * state: current (already under the stable key) | legacy | derived | undecryptable | invalid | empty
+ */
+function aiblog_encryption_status(string $table = 'ep_ai_blog_settings'): array
+{
+    $rows = [];
+    foreach (aiblog_enc_rows($table) as $k => $v) {
+        $d = aiblog_decrypt_ex($v);
+        $state = ['current' => 'current', 'legacy' => 'legacy', 'derived' => 'derived', 'empty' => 'empty', 'invalid' => 'invalid'][$d['via']] ?? 'undecryptable';
+        $rows[$k] = $state;
+    }
+    $secret = aiblog_enc_secret_state();
+    $pending = count(array_filter($rows, static fn($s) => $s === 'legacy' || $s === 'derived'));
+    return ['secret' => $secret, 'rows' => $rows, 'pending' => $pending, 'done' => $pending === 0 && $secret === 'ok'];
+}
+
+/**
+ * One-time migration of legacy/derived ciphertext to the stable AI_BLOG_SECRET.
+ *
+ * Safety rules (each is tested):
+ *  - dry-run unless $apply === true;
+ *  - refuses without a strong AI_BLOG_SECRET (nothing is written);
+ *  - a row that already decrypts with the current key is left alone (idempotent);
+ *  - a row that cannot be decrypted is never touched;
+ *  - the original ciphertext is copied to "<table>_enc_backup" first (INSERT IGNORE:
+ *    an existing backup row is never replaced);
+ *  - the new value is round-trip verified before it is written;
+ *  - the write is compare-and-swap on the original ciphertext, so a concurrent
+ *    change is not overwritten.
+ *
+ * Returns ['ok'=>bool,'apply'=>bool,'secret'=>string,'rows'=>[key=>status],'error'=>string].
+ * status: already_current | would_migrate | migrated | undecryptable | invalid | empty |
+ *         blocked_no_secret | blocked_weak_secret | backup_failed | verify_failed | conflict | error
+ */
+function aiblog_encryption_migrate(bool $apply = false, string $table = 'ep_ai_blog_settings'): array
+{
+    global $m;
+    $res = ['ok' => true, 'apply' => $apply, 'secret' => aiblog_enc_secret_state(), 'rows' => [], 'error' => ''];
+    try {
+        $t = aiblog_enc_table($table);
+        $rows = aiblog_enc_rows($t);
+        if ($res['secret'] !== 'ok') {
+            foreach ($rows as $k => $v) {
+                $res['rows'][$k] = $res['secret'] === 'missing' ? 'blocked_no_secret' : 'blocked_weak_secret';
+            }
+            $res['ok'] = false;
+            $res['error'] = $res['secret'] === 'missing' ? 'AI_BLOG_SECRET is not set' : 'AI_BLOG_SECRET is shorter than ' . AIBLOG_ENC_MIN_SECRET_LEN . ' characters';
+            return $res;
+        }
+        $backup = $t . '_enc_backup';
+        $backupReady = false;
+        $mysqli = $m->mysqli();
+        foreach ($rows as $k => $stored) {
+            $d = aiblog_decrypt_ex($stored);
+            if ($d['via'] === 'empty' || $d['via'] === 'invalid') {
+                $res['rows'][$k] = $d['via'];
+                continue;
+            }
+            if ($d['via'] === 'none') {
+                $res['rows'][$k] = 'undecryptable';
+                $res['ok'] = false;
+                continue;
+            }
+            if ($d['via'] === 'current') {
+                $res['rows'][$k] = 'already_current';
+                continue;
+            }
+            if (!$apply) {
+                $res['rows'][$k] = 'would_migrate';
+                continue;
+            }
+            // 1. backup the original ciphertext (never replaced once present)
+            if (!$backupReady) {
+                $mysqli->query("CREATE TABLE IF NOT EXISTS `$backup` (
+                    setting_key varchar(80) NOT NULL,
+                    original_value mediumtext NOT NULL,
+                    original_via varchar(16) NOT NULL,
+                    backed_up_at datetime NOT NULL DEFAULT current_timestamp(),
+                    PRIMARY KEY (setting_key)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+                $backupReady = true;
+            }
+            $st = $mysqli->prepare("INSERT IGNORE INTO `$backup` (setting_key, original_value, original_via) VALUES (?, ?, ?)");
+            $st->bind_param('sss', $k, $stored, $d['via']);
+            $st->execute();
+            $st->close();
+            $chk = $mysqli->prepare("SELECT COUNT(*) FROM `$backup` WHERE setting_key = ?");
+            $chk->bind_param('s', $k);
+            $chk->execute();
+            $chk->bind_result($n);
+            $chk->fetch();
+            $chk->close();
+            if ((int) $n !== 1) {
+                $res['rows'][$k] = 'backup_failed';
+                $res['ok'] = false;
+                continue;
+            }
+            // 2. re-encrypt under the current (stable) key and verify the round trip
+            $new = aiblog_encrypt($d['plain']);
+            if ($new === '' || aiblog_decrypt_with($new, aiblog_secret_key()) !== $d['plain']) {
+                $res['rows'][$k] = 'verify_failed';
+                $res['ok'] = false;
+                continue;
+            }
+            // 3. compare-and-swap on the original ciphertext
+            $up = $mysqli->prepare("UPDATE `$t` SET setting_value = ? WHERE setting_key = ? AND setting_value = ? AND is_secret = 1");
+            $up->bind_param('sss', $new, $k, $stored);
+            $up->execute();
+            $affected = $up->affected_rows;
+            $up->close();
+            $res['rows'][$k] = $affected === 1 ? 'migrated' : 'conflict';
+            if ($affected !== 1) {
+                $res['ok'] = false;
+            }
+        }
+    } catch (Throwable $e) {
+        // class name only: messages from the driver could contain query text
+        $res['ok'] = false;
+        $res['error'] = 'Migration aborted (' . get_class($e) . ')';
+    }
+    return $res;
+}
+
+/**
+ * Restore the original ciphertext saved by aiblog_encryption_migrate().
+ * Dry-run unless $apply. A row is restored only when its current value differs
+ * from the backup; the restore is compare-and-swap on the current value.
+ * status: would_restore | restored | already_original | no_backup | conflict | error
+ */
+function aiblog_encryption_rollback(bool $apply = false, string $table = 'ep_ai_blog_settings'): array
+{
+    global $m;
+    $res = ['ok' => true, 'apply' => $apply, 'rows' => [], 'error' => ''];
+    try {
+        $t = aiblog_enc_table($table);
+        $backup = $t . '_enc_backup';
+        $mysqli = $m->mysqli();
+        $exists = $mysqli->query("SHOW TABLES LIKE '" . $mysqli->real_escape_string($backup) . "'");
+        if (!$exists || $exists->num_rows === 0) {
+            $res['ok'] = false;
+            $res['error'] = 'No backup table found';
+            return $res;
+        }
+        foreach ($m->rawQuery("SELECT setting_key, original_value FROM `$backup` ORDER BY setting_key") ?: [] as $b) {
+            $k = (string) $b['setting_key'];
+            $orig = (string) $b['original_value'];
+            $cur = $m->rawQuery("SELECT setting_value FROM `$t` WHERE setting_key = ? AND is_secret = 1", [$k]);
+            if (!$cur) {
+                $res['rows'][$k] = 'no_backup';
+                $res['ok'] = false;
+                continue;
+            }
+            $curVal = (string) $cur[0]['setting_value'];
+            if ($curVal === $orig) {
+                $res['rows'][$k] = 'already_original';
+                continue;
+            }
+            if (!$apply) {
+                $res['rows'][$k] = 'would_restore';
+                continue;
+            }
+            $up = $mysqli->prepare("UPDATE `$t` SET setting_value = ? WHERE setting_key = ? AND setting_value = ? AND is_secret = 1");
+            $up->bind_param('sss', $orig, $k, $curVal);
+            $up->execute();
+            $affected = $up->affected_rows;
+            $up->close();
+            $res['rows'][$k] = $affected === 1 ? 'restored' : 'conflict';
+            if ($affected !== 1) {
+                $res['ok'] = false;
+            }
+        }
+    } catch (Throwable $e) {
+        $res['ok'] = false;
+        $res['error'] = 'Rollback aborted (' . get_class($e) . ')';
+    }
+    return $res;
 }
 
 /** All settings (secrets decrypted). Cached per request unless $fresh. */
