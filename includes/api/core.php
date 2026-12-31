@@ -791,7 +791,10 @@ function api_authenticate(): array
             'delete' => (int) $p['can_delete'] === 1,
         ];
     }
-    api_ctx_set('perms', api_effective_perms($perms));
+    // A key with no job_publishing row (created before that scope existed) keeps what it had; DELETE /jobs/{id}
+    // closes a job, so a legacy key that could delete jobs may still do so.
+    api_ctx_set('legacy_close', !isset($perms['job_publishing']) && !empty($perms['jobs']['delete']));
+    api_ctx_set('perms', api_effective_perms($perms, $allow));
     return $key;
 }
 
@@ -801,13 +804,20 @@ function api_authenticate(): array
  * job_publishing row (every key saved from the dashboard after this scope was added) is judged
  * by that row alone. Missing recruitment_* rows mean "no access".
  *
+ * $ipAllowlist (the key's stored allowlist) is passed only when enforcing: an explicit
+ * job_publishing grant on a key WITHOUT an IP allowlist is ignored, so the rule "publishing needs an
+ * allowlist" also holds if a row was written by anything other than the dashboard. The dashboard
+ * passes null so it shows what is stored.
+ *
  * @param array<string, array<string,bool>> $perms module => action => bool
  * @return array<string, array<string,bool>>
  */
-function api_effective_perms(array $perms): array
+function api_effective_perms(array $perms, ?string $ipAllowlist = null): array
 {
     if (!isset($perms['job_publishing'])) {
         $perms['job_publishing'] = ['read' => false, 'create' => false, 'update' => !empty($perms['jobs']['update']), 'delete' => false];
+    } elseif ($ipAllowlist !== null && trim($ipAllowlist) === '' && !empty($perms['job_publishing']['update'])) {
+        $perms['job_publishing']['update'] = false;
     }
     return $perms;
 }
@@ -1084,6 +1094,10 @@ function api_run(): void
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $path = api_route_path();
     api_ctx_set('path', $path);
+    if (strpos($path, '/recruitment/') === 0) {
+        // Recruitment filters can carry free text about applicants: keep the query string out of our request log.
+        api_ctx_set('strip_query', true);
+    }
 
     if ($method === 'OPTIONS') {
         api_ctx_set('skip_log', true);

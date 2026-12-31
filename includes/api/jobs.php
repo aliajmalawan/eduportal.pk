@@ -203,6 +203,18 @@ function api_job_require_status_right(): void
     api_authorize('job_publishing', 'update');
 }
 
+/**
+ * DELETE /jobs/{id} requires job_publishing:update on top of jobs:delete. A key that pre-dates the
+ * scope (no job_publishing row) and could delete jobs keeps that ability.
+ */
+function api_job_require_close_right(): void
+{
+    if (api_ctx('legacy_close')) {
+        return;
+    }
+    api_authorize('job_publishing', 'update');
+}
+
 function api_jobs_create(array $p): void
 {
     global $m;
@@ -302,6 +314,8 @@ function api_jobs_close(array $p): void
 function api_jobs_delete(array $p): void
 {
     global $m;
+    // DELETE closes the job (or removes it): jobs:delete alone is not enough, it needs the publishing scope as well.
+    api_job_require_close_right();
     $id = (int) $p[0];
     $cur = api_job_fetch($id);
     if (api_q_bool('permanent')) {

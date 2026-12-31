@@ -91,7 +91,7 @@ function api_modules(): array
         ],
         'job_publishing' => [
             'label' => 'Job Publishing',
-            'description' => 'Publish, unpublish and close jobs, or change a job\'s status. Keep this off AI/read keys; use it only on the approval executor key.',
+            'description' => 'Publish, unpublish, close or delete jobs, or change a job\'s status. Executor keys only, never an AI/read key. REQUIRES an IP allowlist on the key.',
             'actions' => ['update'],
         ],
     ];

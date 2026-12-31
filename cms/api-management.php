@@ -127,6 +127,11 @@ function apim_read_form(bool $isEdit): array
             $perms[$mod][$a] = !empty($posted[$mod][$a]);
         }
     }
+    // Server-side rule (create AND edit; presets and hand-made form posts included): a key that may
+    // publish, close or delete jobs must be locked to the IP address(es) of the approval server.
+    if (!empty($perms['job_publishing']['update']) && $allow === '') {
+        $errors[] = 'A key with Job Publishing permission must have an IP allowlist (the address of the approval server). Add the allowlist or untick Job Publishing.';
+    }
     return [$data, $perms, $errors];
 }
 
@@ -296,6 +301,7 @@ function apim_perm_matrix(array $current, bool $disabled = false): void
       <button type="button" class="btn btn-sm btn-outline-secondary" data-apim-preset="read">Read-only</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-apim-preset="all">Full access</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-apim-preset="none">Clear</button>
+      <span class="small text-muted align-self-center">Presets never tick Job Publishing or Applicant Documents; tick them by hand. Job Publishing needs an IP allowlist.</span>
     </div>
     <?php
 }
@@ -893,6 +899,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var scope = b.closest('.col-12') || document;
       scope.querySelectorAll('.apim-perm').forEach(function (c) {
         if (c.disabled) return;
+        // Presets never tick the sensitive scopes: tick Job Publishing / Applicant Documents by hand
+        // (Job Publishing is also refused by the server unless the key has an IP allowlist).
+        if (/^perm\[(job_publishing|applicant_documents)\]/.test(c.name)) { c.checked = false; return; }
         c.checked = mode === 'all' || (mode === 'read' && c.getAttribute('data-action') === 'read');
       });
     });
