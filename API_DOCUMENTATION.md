@@ -217,6 +217,26 @@ List fields: `id, job {id,title,slug,department,status}, full_name, email, whats
 | GET | `/job-applications/{id}/documents/resume` · `/photo` | applicant_documents:read | Download the file |
 | GET | `/job-applications/{id}/documents/custom?field=&index=` | applicant_documents:read | Download a file from an admin-added upload field |
 
+### Recruitment (restricted, for the Ayesha AI Recruiter) — `/recruitment/...`
+
+Additive: `/applications`, `/job-applications` and `/reports/*` are unchanged for every other consumer.
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/recruitment/applications` | `recruitment_applicants:read` |
+| GET | `/recruitment/applications/{id}` | `recruitment_applicants:read` |
+| PATCH | `/recruitment/applications/{id}/status` | `recruitment_applicants:update` (body: `{status}` only) |
+| POST | `/recruitment/applications/{id}/notes` | `recruitment_applicants:update` (body: `{note, marker?}`) |
+| GET | `/recruitment/reports/applications` | `recruitment_reports:read` |
+| GET | `/recruitment/reports/jobs` | `recruitment_reports:read` |
+
+* Applicant fields: `id`, `ref` (`APP-<id>`), `job{id,title,department,status}`, `city`, `years_experience`, `joining_time`, `status`, `has_resume` (boolean), `source`, `applied_at`, `updated_at`; the detail adds `relevant_experience`. Never returned: name, e-mail, WhatsApp, LinkedIn, salary, cover letter, notes, custom answers, IP, user agent, document names or links.
+* `q` searches job title and city only. Sorting is limited to `applied_at`, `status`, `updated_at`.
+* Notes are append-only; a `marker` (e.g. `[Inbox RA-12]`) makes a repeat a no-op (`note_appended:false`). Existing notes are never replaced or returned. Over 5000 characters in total returns 422 `NOTES_FULL`.
+* **`job_publishing:update`** is required to publish, unpublish or close a job, and to change `status` through `POST /jobs` (anything but `Draft`) or `PATCH`/`PUT /jobs/{id}`. Keys created before this scope existed (no `job_publishing` row) inherit it from `jobs:update`, so existing integrations keep working; a key saved from API Management after this change is judged by its own checkbox.
+* Recommended: two keys. *Reader* (`jobs:read`, `recruitment_applicants:read`, `recruitment_reports:read`) for the AI; *Executor* (`jobs:create/update`, `job_publishing:update`, `recruitment_applicants:read/update`, IP allow-listed) used only by the approval workflow. Neither gets `jobs:delete`, `applicant_documents`, `applications`, `leads` or `reports`.
+* Webhooks: a webhook with payload profile **Recruitment minimal** receives only `job.*` and `job_application.*` events, reduced to non-personal fields. Needs `scripts/add-recruitment-scopes.sql`; without it every webhook is "Full" as before.
+
 ### Users, media, reports (read-only)
 
 | Method | Path | Perm | Description |

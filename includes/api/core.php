@@ -791,8 +791,25 @@ function api_authenticate(): array
             'delete' => (int) $p['can_delete'] === 1,
         ];
     }
-    api_ctx_set('perms', $perms);
+    api_ctx_set('perms', api_effective_perms($perms));
     return $key;
+}
+
+/**
+ * Permissions as enforced. A key created before the job_publishing scope existed has no row for
+ * it and keeps the publish/close ability it already had through jobs:update; a key that has a
+ * job_publishing row (every key saved from the dashboard after this scope was added) is judged
+ * by that row alone. Missing recruitment_* rows mean "no access".
+ *
+ * @param array<string, array<string,bool>> $perms module => action => bool
+ * @return array<string, array<string,bool>>
+ */
+function api_effective_perms(array $perms): array
+{
+    if (!isset($perms['job_publishing'])) {
+        $perms['job_publishing'] = ['read' => false, 'create' => false, 'update' => !empty($perms['jobs']['update']), 'delete' => false];
+    }
+    return $perms;
 }
 
 /** Backend permission gate — every route goes through this. */
@@ -1006,7 +1023,8 @@ function api_all_routes(): array
         api_blogs_routes(),
         api_jobs_routes(),
         api_applications_routes(),
-        api_extras_routes()
+        api_extras_routes(),
+        api_recruitment_routes()
     );
 }
 
@@ -1152,3 +1170,4 @@ require_once __DIR__ . '/blogs.php';
 require_once __DIR__ . '/jobs.php';
 require_once __DIR__ . '/applications.php';
 require_once __DIR__ . '/extras.php';
+require_once __DIR__ . '/recruitment.php';

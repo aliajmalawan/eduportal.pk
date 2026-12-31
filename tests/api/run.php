@@ -178,7 +178,7 @@ function delivery_for(int $hook, int $leadId, string $type = 'lead.created'): ?a
 try {
     $all = ['leads' => ['read', 'create', 'update', 'delete'], 'blogs' => ['read', 'create', 'update', 'delete'],
             'jobs' => ['read', 'create', 'update', 'delete'], 'applications' => ['read', 'create', 'update'],
-            'users' => ['read'], 'media' => ['read'], 'reports' => ['read']];
+            'users' => ['read'], 'media' => ['read'], 'reports' => ['read'], 'job_publishing' => ['update']];
     [$adminId, $ADMIN] = mkkey($all, ['name' => 'full']);
 
     if (section('1. API key generation')) {
@@ -918,7 +918,7 @@ try {
                 $ops[] = ['m' => strtoupper($verb), 'p' => $p, 'perm' => $op['x-required-permission'] ?? null];
             }
         }
-        ok('OpenAPI file lists 50 operations', count($ops) === 50, (string) count($ops));
+        ok('OpenAPI file lists 56 operations', count($ops) === 56, (string) count($ops));
         $url = function (string $p) { return str_replace(['{id}', '{slug}', '{type}'], ['99999999', 'zzt-none', 'resume'], $p); };
         $send = function (array $o, ?string $tok) use ($url) {
             return http($o['m'], $url($o['p']), $tok, in_array($o['m'], ['POST', 'PUT', 'PATCH'], true) ? '{}' : null);
@@ -943,7 +943,7 @@ try {
             [$s] = $send($o, $fullKey);
             if (in_array($s, [401, 403, 405], true) || $s >= 500) { $bad[] = "{$o['m']} {$o['p']} full=$s"; }
         }
-        ok('a fully-permitted key is never blocked by permissions on any of the 50 operations', $bad === [], implode('; ', $bad));
+        ok('a fully-permitted key is never blocked by permissions on any of the 56 operations', $bad === [], implode('; ', $bad));
         $bad = [];
         $checked = 0;
         foreach ($needs as $need) {

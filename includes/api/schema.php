@@ -77,6 +77,23 @@ function api_modules(): array
             'description' => 'Lead, application, job, blog and institute statistics',
             'actions' => ['read'],
         ],
+        // Recruitment-specific scopes (Ayesha AI Recruiter). They never expose applicant contact
+        // details, salary, notes, documents, leads, blogs or institute data.
+        'recruitment_applicants' => [
+            'label' => 'Recruitment Applicants (restricted)',
+            'description' => 'Screening view of applicants (no email, phone, salary, notes or documents); update = change status and append notes',
+            'actions' => ['read', 'update'],
+        ],
+        'recruitment_reports' => [
+            'label' => 'Recruitment Reports',
+            'description' => 'Application and job statistics only; no leads, blogs or institutes',
+            'actions' => ['read'],
+        ],
+        'job_publishing' => [
+            'label' => 'Job Publishing',
+            'description' => 'Publish, unpublish and close jobs, or change a job\'s status. Keep this off AI/read keys; use it only on the approval executor key.',
+            'actions' => ['update'],
+        ],
     ];
 }
 

@@ -63,7 +63,15 @@ function whk_read_form(): array
     if ($backoff < 5 || $backoff > 3600) {
         $errors[] = 'First-retry delay must be between 5 and 3600 seconds.';
     }
-    return [[
+    $profile = (string) ($_POST['payload_profile'] ?? EP_WEBHOOK_PROFILE_FULL);
+    if (!isset(ep_webhook_profiles()[$profile])) {
+        $errors[] = 'Unknown payload profile.';
+        $profile = EP_WEBHOOK_PROFILE_FULL;
+    }
+    if ($profile === EP_WEBHOOK_PROFILE_RECRUITMENT && !array_filter($events, static fn($e) => strpos($e, 'job') === 0)) {
+        $errors[] = 'The recruitment minimal profile only carries job and job application events; subscribe to at least one of them.';
+    }
+    $row = [
         'name' => $name,
         'url' => $url,
         'events' => json_encode($events),
@@ -71,7 +79,13 @@ function whk_read_form(): array
         'max_attempts' => max(1, min(12, $max)),
         'timeout_seconds' => max(3, min(30, $timeout)),
         'backoff_seconds' => max(5, min(3600, $backoff)),
-    ], $errors];
+    ];
+    if (ep_webhook_profile_supported()) {
+        $row['payload_profile'] = $profile;
+    } elseif ($profile !== EP_WEBHOOK_PROFILE_FULL) {
+        $errors[] = 'Payload profiles are not installed yet: run scripts/add-recruitment-scopes.sql first.';
+    }
+    return [$row, $errors];
 }
 
 function whk_new_secret(): string
@@ -225,6 +239,15 @@ function whk_form_fields(?array $h): void
       <div class="col-md-4"><label class="form-label">First retry after (seconds)</label>
         <input type="number" name="backoff_seconds" class="form-control" min="5" max="3600" value="<?= (int) ($h['backoff_seconds'] ?? 30) ?>">
         <div class="form-text">Doubles each retry (30 s, 1 m, 2 m, 4 m…), capped at 6 h.</div></div>
+      <?php if (ep_webhook_profile_supported()): ?>
+      <div class="col-12"><label class="form-label">Payload profile</label>
+        <select name="payload_profile" class="form-select">
+          <?php foreach (ep_webhook_profiles() as $pv => $pl): ?>
+            <option value="<?= ep_h($pv) ?>"<?= ($h['payload_profile'] ?? EP_WEBHOOK_PROFILE_FULL) === $pv ? ' selected' : '' ?>><?= ep_h($pl) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <div class="form-text">Use "Recruitment minimal" for an AI/automation receiver: it never gets e-mail, phone, salary, notes, documents or lead data.</div></div>
+      <?php endif; ?>
       <div class="col-12"><label class="form-label fw-semibold">Event subscriptions</label><?php whk_event_checkboxes($events); ?></div>
       <div class="col-12"><div class="form-check form-switch">
         <input class="form-check-input" type="checkbox" role="switch" name="is_active" value="1" id="whkActive"<?= !$h || $h['is_active'] ? ' checked' : '' ?>>

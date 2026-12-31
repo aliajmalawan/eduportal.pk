@@ -42,7 +42,9 @@ function apim_key_perms(int $keyId): array
             'delete' => (int) $p['can_delete'] === 1,
         ];
     }
-    return $out;
+    // A key that pre-dates the job_publishing scope is shown with the publish right it really has
+    // (inherited from jobs:update), so saving the form does not silently take it away.
+    return api_effective_perms($out);
 }
 
 function apim_save_perms(int $keyId, array $perms): void
