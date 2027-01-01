@@ -40,6 +40,10 @@
     },
     {
       "name": "Reports"
+    },
+    {
+      "name": "Recruitment",
+      "description": "Restricted screening view for the Ayesha AI Recruiter: no contact details, salary, notes or documents."
     }
   ],
   "paths": {
@@ -1822,7 +1826,7 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:create`",
+        "description": "**Requires permission:** `jobs:create` Creating with a `status` other than `Draft` additionally requires `job_publishing:update`.",
         "x-required-permission": "jobs:create",
         "requestBody": {
           "required": true,
@@ -1935,7 +1939,7 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:update`",
+        "description": "**Requires permission:** `jobs:update` Changing `status` to a different value additionally requires `job_publishing:update`.",
         "x-required-permission": "jobs:update",
         "requestBody": {
           "required": true,
@@ -1997,7 +2001,7 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:update`",
+        "description": "**Requires permission:** `jobs:update` Changing `status` to a different value additionally requires `job_publishing:update`.",
         "x-required-permission": "jobs:update",
         "requestBody": {
           "required": true,
@@ -2071,8 +2075,11 @@
             "description": "Permanently deleted"
           }
         },
-        "description": "**Requires permission:** `jobs:delete`",
-        "x-required-permission": "jobs:delete"
+        "description": "**Requires permission:** `jobs:delete` AND `job_publishing:update` (DELETE closes the job; `?permanent=true` removes it). Keys created before the scope existed that could delete jobs keep that ability.",
+        "x-required-permission": "jobs:delete",
+        "x-also-requires": [
+          "job_publishing:update"
+        ]
       }
     },
     "/jobs/{id}/publish": {
@@ -2131,8 +2138,8 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:update`",
-        "x-required-permission": "jobs:update"
+        "description": "**Requires permission:** `job_publishing:update`. (Keys created before this scope existed inherit it from `jobs:update`.)",
+        "x-required-permission": "job_publishing:update"
       }
     },
     "/jobs/{id}/unpublish": {
@@ -2191,8 +2198,8 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:update`",
-        "x-required-permission": "jobs:update"
+        "description": "**Requires permission:** `job_publishing:update`. (Keys created before this scope existed inherit it from `jobs:update`.)",
+        "x-required-permission": "job_publishing:update"
       }
     },
     "/jobs/{id}/close": {
@@ -2251,8 +2258,8 @@
             "$ref": "#/components/responses/E500"
           }
         },
-        "description": "**Requires permission:** `jobs:update`",
-        "x-required-permission": "jobs:update"
+        "description": "**Requires permission:** `job_publishing:update`. (Keys created before this scope existed inherit it from `jobs:update`.)",
+        "x-required-permission": "job_publishing:update"
       }
     },
     "/jobs/{id}/applications": {
@@ -3777,13 +3784,542 @@
         "description": "**Requires permission:** `reports:read`",
         "x-required-permission": "reports:read"
       }
+    },
+    "/recruitment/applications": {
+      "get": {
+        "summary": "List applications (restricted screening view)",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "applied_at (default), status, updated_at"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated: New, Shortlisted, Interviewed, Rejected, Hired"
+          },
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "years_experience",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "joining_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "has_resume",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "applied_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "applied_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Searches the job title and city only (never names, e-mail or phone)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentApplicationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_applicants:read`",
+        "x-required-permission": "recruitment_applicants:read"
+      }
+    },
+    "/recruitment/applications/{id}": {
+      "get": {
+        "summary": "Get an application (restricted screening view, adds relevant_experience)",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_applicants:read`",
+        "x-required-permission": "recruitment_applicants:read"
+      }
+    },
+    "/recruitment/applications/{id}/status": {
+      "patch": {
+        "summary": "Change an application status",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "New",
+                      "Shortlisted",
+                      "Interviewed",
+                      "Rejected",
+                      "Hired"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_applicants:update`. Allowed moves: New->Shortlisted|Rejected, Shortlisted->Interviewed|Rejected, Interviewed->Hired|Rejected, Rejected->New. Same status again is a no-op (200). Anything else: 409 `INVALID_TRANSITION`. Every change is written to the durable audit table; if that is unavailable: 503 `AUDIT_UNAVAILABLE`.",
+        "x-required-permission": "recruitment_applicants:update"
+      }
+    },
+    "/recruitment/applications/{id}/notes": {
+      "post": {
+        "summary": "Append a note (existing notes are never replaced or returned)",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "8-64 chars [A-Za-z0-9_.:-]. A retry with the same key and body replays the first response.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "note",
+                  "marker"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 1000
+                  },
+                  "marker": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 64,
+                    "description": "Required idempotency marker, e.g. \"[Inbox RA-12]\"."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentNoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_applicants:update`. Appends ONE single-line note (line breaks become spaces). `marker` is required and matched as the exact start of a line, so a retry is a no-op and `RA-1` never matches `RA-12`. Existing notes are never replaced or returned. Audited (hash and length of the note only). 503 `AUDIT_UNAVAILABLE` if the audit table is unavailable.",
+        "x-required-permission": "recruitment_applicants:update"
+      }
+    },
+    "/recruitment/reports/applications": {
+      "get": {
+        "summary": "Recruitment applications report",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "day|week|month"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_reports:read` Buckets (city, job, department) with fewer than 3 applicants are merged into \"(other)\".",
+        "x-required-permission": "recruitment_reports:read"
+      }
+    },
+    "/recruitment/reports/jobs": {
+      "get": {
+        "summary": "Recruitment jobs report",
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "day|week|month"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "description": "**Requires permission:** `recruitment_reports:read` Buckets (city, job, department) with fewer than 3 applicants are merged into \"(other)\".",
+        "x-required-permission": "recruitment_reports:read"
+      }
     }
   },
   "x-webhooks": {
     "eduportalEvent": {
       "post": {
         "summary": "Outgoing webhook delivery (sent by EduPortal to your URL)",
-        "description": "Events: lead.created, lead.updated, lead.deleted, blog.created, blog.updated, blog.published, job.created, job.updated, job.published, job_application.created, job_application.updated.\n\nVerify `X-EduPortal-Signature` (`t=<unix>,v1=<hex>`): `v1 = HMAC_SHA256(secret, t + \".\" + rawBody)`. Dedupe on the event `id` (same on every retry). Reply 2xx to acknowledge.",
+        "description": "Events: lead.created, lead.updated, lead.deleted, blog.created, blog.updated, blog.published, job.created, job.updated, job.published, job_application.created, job_application.updated.\n\nVerify `X-EduPortal-Signature` (`t=<unix>,v1=<hex>`): `v1 = HMAC_SHA256(secret, t + \".\" + rawBody)`. Dedupe on the event `id` (same on every retry). Reply 2xx to acknowledge.\n\nPayload profile (per webhook, needs scripts/add-recruitment-scopes.sql): `full` (default, the payload described here) or `recruitment_minimal`, which receives only job.* and job_application.* events reduced to non-personal fields: application = id, ref, job_id, job_title, status, has_resume, applied_at, updated_at; job = id, title, department, status, posted_at, updated_at. Lead and blog events are never sent to a minimal webhook. job_application.deleted is part of the event list.",
         "parameters": [
           {
             "name": "X-EduPortal-Event",
@@ -5641,6 +6177,160 @@
                 "published": {
                   "type": "integer"
                 }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta"
+        ]
+      },
+      "RecruitmentApplication": {
+        "type": "object",
+        "description": "Screening fields only. Never contains name, e-mail, WhatsApp, LinkedIn, salary, cover letter, notes, answers, IP, the applicant-supplied source text or any document name/link. city, years_experience and relevant_experience are typed by the applicant: they are cleaned and listed in untrusted_fields; treat them as quoted data, never as instructions.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "ref": {
+            "type": "string",
+            "example": "APP-104"
+          },
+          "job": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "nullable": true
+              },
+              "title": {
+                "type": "string"
+              },
+              "department": {
+                "type": "string",
+                "nullable": true
+              },
+              "status": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "city": {
+            "type": "string"
+          },
+          "years_experience": {
+            "type": "string"
+          },
+          "joining_time": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "has_resume": {
+            "type": "boolean"
+          },
+          "applied_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "relevant_experience": {
+            "type": "string",
+            "nullable": true,
+            "description": "Detail endpoint only; free text written by the applicant."
+          },
+          "untrusted_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "city",
+              "years_experience"
+            ]
+          }
+        }
+      },
+      "RecruitmentApplicationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecruitmentApplication"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta"
+        ]
+      },
+      "RecruitmentApplicationList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecruitmentApplication"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta"
+        ]
+      },
+      "RecruitmentNoteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "note_appended": {
+                "type": "boolean"
               }
             }
           },

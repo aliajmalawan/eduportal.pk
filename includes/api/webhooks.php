@@ -107,6 +107,66 @@ function ep_webhook_build_data(string $type, int $id): ?array
     return null;
 }
 
+/** Webhook payload profiles. 'full' is the historical payload; the other keeps personal data out. */
+const EP_WEBHOOK_PROFILE_FULL = 'full';
+const EP_WEBHOOK_PROFILE_RECRUITMENT = 'recruitment_minimal';
+
+/** @return array<string,string> profile => label */
+function ep_webhook_profiles(): array
+{
+    return [
+        EP_WEBHOOK_PROFILE_FULL => 'Full payload (all fields of the event)',
+        EP_WEBHOOK_PROFILE_RECRUITMENT => 'Recruitment minimal (jobs and applications only, no personal data)',
+    ];
+}
+
+/** True once scripts/add-recruitment-scopes.sql has been applied. Until then every webhook is "full". */
+function ep_webhook_profile_supported(): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        global $m;
+        try {
+            $ok = (bool) $m->rawQuery("SHOW COLUMNS FROM ep_webhooks LIKE 'payload_profile'");
+        } catch (Throwable $e) {
+            $ok = false;
+        }
+    }
+    return $ok;
+}
+
+/**
+ * Reduces an event's full data to the recruitment-minimal shape, or null when the event type has
+ * no minimal form (leads, blogs): those are not sent to such a webhook at all.
+ * Works on the already-built data, so it also covers the snapshot of a *.deleted event.
+ */
+function ep_webhook_minimize(string $type, array $d): ?array
+{
+    switch (explode('.', $type)[0]) {
+        case 'job_application':
+            return [
+                'id' => $d['id'] ?? null,
+                'ref' => 'APP-' . (int) ($d['id'] ?? 0),
+                'job_id' => $d['job']['id'] ?? null,
+                'job_title' => $d['job']['title'] ?? null,
+                'status' => $d['status'] ?? null,
+                'has_resume' => !empty($d['has_resume']),
+                'applied_at' => $d['applied_at'] ?? null,
+                'updated_at' => $d['updated_at'] ?? null,
+            ];
+        case 'job':
+            return [
+                'id' => $d['id'] ?? null,
+                'title' => $d['title'] ?? null,
+                'department' => $d['department'] ?? null,
+                'status' => $d['status'] ?? null,
+                'posted_at' => $d['posted_at'] ?? null,
+                'updated_at' => $d['updated_at'] ?? null,
+            ];
+    }
+    return null;
+}
+
 /**
  * Records an event for every active webhook subscribed to it.
  * Safe to call from anywhere: it swallows its own errors.
@@ -123,49 +183,59 @@ function ep_webhook_emit(string $type, int $resourceId, ?array $data = null): vo
             return;
         }
         global $m;
-        $targets = [];
-        foreach ((array) $m->rawQuery('SELECT id, events FROM ep_webhooks WHERE is_active = 1') as $w) {
+        // Targets grouped by payload profile. Without the payload_profile column everything is "full".
+        $byProfile = [];
+        $cols = ep_webhook_profile_supported() ? 'id, events, payload_profile' : 'id, events';
+        foreach ((array) $m->rawQuery('SELECT ' . $cols . ' FROM ep_webhooks WHERE is_active = 1') as $w) {
             $subscribed = json_decode((string) $w['events'], true);
             if (is_array($subscribed) && in_array($type, $subscribed, true)) {
-                $targets[] = (int) $w['id'];
+                $profile = (string) ($w['payload_profile'] ?? EP_WEBHOOK_PROFILE_FULL);
+                $byProfile[isset(ep_webhook_profiles()[$profile]) ? $profile : EP_WEBHOOK_PROFILE_FULL][] = (int) $w['id'];
             }
         }
-        if (!$targets) {
+        if (!$byProfile) {
             return;
         }
         $data = $data ?? ep_webhook_build_data($type, $resourceId);
         if ($data === null) {
             return;
         }
-        $eventId = 'evt_' . bin2hex(random_bytes(12));
-        $payload = json_encode([
-            'id' => $eventId,
-            'type' => $type,
-            'created_at' => gmdate('c'),
-            'api_version' => 'v1',
-            'data' => $data,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
-        // The event and all of its delivery rows are queued atomically: either
-        // every subscriber is queued or nothing is (no half-queued events).
+        // One event row per profile, so each receiver only ever gets its own payload. The events
+        // and all of their delivery rows are queued atomically: either every subscriber is queued
+        // or nothing is (no half-queued events).
         $m->startTransaction();
         try {
-            $pk = $m->insert('ep_webhook_events', [
-                'event_id' => $eventId,
-                'event_type' => $type,
-                'resource_id' => $resourceId,
-                'payload' => $payload,
-            ]);
-            if (!$pk) {
-                throw new RuntimeException('event insert failed');
-            }
-            foreach ($targets as $wid) {
-                // UNIQUE (webhook_id, event_pk) makes enqueueing idempotent.
-                $m->rawQuery(
-                    "INSERT IGNORE INTO ep_webhook_deliveries (webhook_id, event_pk, event_id, event_type, status, next_attempt_at)
-                     VALUES (?, ?, ?, ?, 'pending', NOW())",
-                    [$wid, (int) $pk, $eventId, $type]
-                );
+            foreach ($byProfile as $profile => $targets) {
+                $body = $profile === EP_WEBHOOK_PROFILE_FULL ? $data : ep_webhook_minimize($type, $data);
+                if ($body === null) {
+                    continue;   // this event type has no form for that profile: not sent
+                }
+                $eventId = 'evt_' . bin2hex(random_bytes(12));
+                $payload = json_encode([
+                    'id' => $eventId,
+                    'type' => $type,
+                    'created_at' => gmdate('c'),
+                    'api_version' => 'v1',
+                    'data' => $body,
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
+                $pk = $m->insert('ep_webhook_events', [
+                    'event_id' => $eventId,
+                    'event_type' => $type,
+                    'resource_id' => $resourceId,
+                    'payload' => $payload,
+                ]);
+                if (!$pk) {
+                    throw new RuntimeException('event insert failed');
+                }
+                foreach ($targets as $wid) {
+                    // UNIQUE (webhook_id, event_pk) makes enqueueing idempotent.
+                    $m->rawQuery(
+                        "INSERT IGNORE INTO ep_webhook_deliveries (webhook_id, event_pk, event_id, event_type, status, next_attempt_at)
+                         VALUES (?, ?, ?, ?, 'pending', NOW())",
+                        [$wid, (int) $pk, $eventId, $type]
+                    );
+                }
             }
             $m->commit();
         } catch (Throwable $e) {

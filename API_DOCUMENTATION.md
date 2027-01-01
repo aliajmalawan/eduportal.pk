@@ -217,6 +217,31 @@ List fields: `id, job {id,title,slug,department,status}, full_name, email, whats
 | GET | `/job-applications/{id}/documents/resume` · `/photo` | applicant_documents:read | Download the file |
 | GET | `/job-applications/{id}/documents/custom?field=&index=` | applicant_documents:read | Download a file from an admin-added upload field |
 
+### Recruitment (restricted, for the Ayesha AI Recruiter) — `/recruitment/...`
+
+Additive: `/applications`, `/job-applications` and `/reports/*` are unchanged for every other consumer.
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/recruitment/applications` | `recruitment_applicants:read` |
+| GET | `/recruitment/applications/{id}` | `recruitment_applicants:read` |
+| PATCH | `/recruitment/applications/{id}/status` | `recruitment_applicants:update` (body: `{status}` only) |
+| POST | `/recruitment/applications/{id}/notes` | `recruitment_applicants:update` (body: `{note, marker}`) |
+| GET | `/recruitment/reports/applications` | `recruitment_reports:read` |
+| GET | `/recruitment/reports/jobs` | `recruitment_reports:read` |
+
+* **Applicant fields:** `id`, `ref` (`APP-<id>`), `job{id,title,department,status}`, `city`, `years_experience`, `joining_time`, `status`, `has_resume` (boolean), `applied_at`, `updated_at`, `untrusted_fields`; the detail adds `relevant_experience`. Never returned: name, e-mail, WhatsApp, LinkedIn, salary, cover letter, notes, custom answers, IP, user agent, the applicant-supplied `source`, document names or links.
+* **Untrusted text.** `city`, `years_experience` and `relevant_experience` are typed by the applicant. They are cleaned of control and bidi characters and named in `untrusted_fields`. A consumer that hands them to an AI must pass them as quoted data, never as instructions (EduPortal cannot enforce that on the consumer's side).
+* `q` searches job title and city only. Sorting is limited to `applied_at`, `status`, `updated_at`. The query string of `/recruitment/*` requests is not kept in the request log.
+* **Status moves:** New → Shortlisted | Rejected; Shortlisted → Interviewed | Rejected; Interviewed → Hired | Rejected; Rejected → New (reopen); Hired is final. The same status again is a no-op (200). Anything else is `409 INVALID_TRANSITION` with the allowed list. (The CMS screens are not restricted by this.)
+* **Notes** are append-only and stored as one line (line breaks become spaces). `marker` is required (e.g. `[Inbox RA-12]`) and matched as the exact start of a line, so a retry is a no-op (`note_appended:false`) and `RA-1` never matches `RA-12`. Existing notes are never replaced or returned. More than 5000 characters in total: `422 NOTES_FULL`.
+* **Audit trail.** Every status change and note append (and their no-op repeats) is written, in the same transaction, to `ep_recruitment_audit`: application id, action, old/new status, SHA-256 and length of a note (never its text), marker, API key id and prefix, request id, IP, time. No API endpoint reads it. If it cannot be written, the write is refused (`503 AUDIT_UNAVAILABLE`) and nothing changes. See `scripts/add-recruitment-scopes.sql`.
+* **Reports** merge buckets (city, job, department) with fewer than 3 applicants into `(other)`.
+* **`job_publishing:update`** is required to publish, unpublish or close a job, to change `status` through `POST /jobs` (anything but `Draft`) or `PATCH`/`PUT /jobs/{id}`, and — together with `jobs:delete` — for `DELETE /jobs/{id}`. **A key with this scope must have an IP allowlist**: the dashboard refuses to save one without it (create and edit), and the API ignores the grant on a key that has none. Presets never tick it. Keys created before this scope existed (no `job_publishing` row) inherit it from `jobs:update` (and keep `DELETE` if they had `jobs:delete`), so existing integrations keep working.
+* **Recommended: two keys.** *Reader* (`jobs:read`, `recruitment_applicants:read`, `recruitment_reports:read`) for the AI. *Executor* (`jobs:create/update`, `job_publishing:update`, `recruitment_applicants:read/update`, allow-listed to the approval server only) used by the approval workflow and never handed to Ayesha or n8n. Neither gets `jobs:delete`, `applicant_documents`, `applications`, `leads` or `reports`.
+* **Known limitation (live job content).** `jobs:update` can still edit the text of a job that is already published; that is not a status change and is not gated by `job_publishing`. Live-content edits must therefore be routed through the approval workflow before they are executed with an Executor key.
+* **Webhooks:** a webhook with payload profile **Recruitment minimal** receives only `job.*` and `job_application.*` events, reduced to non-personal fields. Needs `scripts/add-recruitment-scopes.sql`; without it every webhook is "Full" as before.
+
 ### Users, media, reports (read-only)
 
 | Method | Path | Perm | Description |

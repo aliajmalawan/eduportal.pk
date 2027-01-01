@@ -22,9 +22,10 @@ function api_jobs_routes(): array
         ['PATCH',  '/jobs/{id}',               'jobs', 'update', 'api_jobs_update'],
         ['PUT',    '/jobs/{id}',               'jobs', 'update', 'api_jobs_update'],
         ['DELETE', '/jobs/{id}',               'jobs', 'delete', 'api_jobs_delete'],
-        ['POST',   '/jobs/{id}/publish',       'jobs', 'update', 'api_jobs_publish'],
-        ['POST',   '/jobs/{id}/unpublish',     'jobs', 'update', 'api_jobs_unpublish'],
-        ['POST',   '/jobs/{id}/close',         'jobs', 'update', 'api_jobs_close'],
+        // Changing a job's status needs the separate job_publishing scope (see api_job_require_status_right()).
+        ['POST',   '/jobs/{id}/publish',       'job_publishing', 'update', 'api_jobs_publish'],
+        ['POST',   '/jobs/{id}/unpublish',     'job_publishing', 'update', 'api_jobs_unpublish'],
+        ['POST',   '/jobs/{id}/close',         'job_publishing', 'update', 'api_jobs_close'],
         ['GET',    '/jobs/{id}/applications',  'applications', 'read', 'api_jobs_applications'],
     ];
 }
@@ -192,10 +193,35 @@ function api_job_check_salary(array $row, ?array $cur): void
     }
 }
 
+/**
+ * Setting a job's status through create/update is publishing too, so it needs the same scope as
+ * /publish, /unpublish and /close. Without this, jobs:update alone could publish with
+ * PATCH {"status":"Active"}.
+ */
+function api_job_require_status_right(): void
+{
+    api_authorize('job_publishing', 'update');
+}
+
+/**
+ * DELETE /jobs/{id} requires job_publishing:update on top of jobs:delete. A key that pre-dates the
+ * scope (no job_publishing row) and could delete jobs keeps that ability.
+ */
+function api_job_require_close_right(): void
+{
+    if (api_ctx('legacy_close')) {
+        return;
+    }
+    api_authorize('job_publishing', 'update');
+}
+
 function api_jobs_create(array $p): void
 {
     global $m;
     $in = api_validate(api_body(), api_job_spec(), false);
+    if (isset($in['status']) && $in['status'] !== 'Draft') {
+        api_job_require_status_right();
+    }
     $row = api_job_row($in);
     api_job_check_salary($row, null);
 
@@ -226,6 +252,9 @@ function api_jobs_update(array $p): void
     }
     if (array_key_exists('title', $in) && $in['title'] === '') {
         api_error(422, 'validation_failed', 'One or more fields are invalid.', ['fields' => ['title' => 'This field cannot be empty.']]);
+    }
+    if (isset($in['status']) && $in['status'] !== $cur['status']) {
+        api_job_require_status_right();
     }
     $row = api_job_row($in);
     api_job_check_salary($row, $cur);
@@ -285,6 +314,8 @@ function api_jobs_close(array $p): void
 function api_jobs_delete(array $p): void
 {
     global $m;
+    // DELETE closes the job (or removes it): jobs:delete alone is not enough, it needs the publishing scope as well.
+    api_job_require_close_right();
     $id = (int) $p[0];
     $cur = api_job_fetch($id);
     if (api_q_bool('permanent')) {

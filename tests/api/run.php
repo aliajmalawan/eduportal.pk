@@ -114,7 +114,7 @@ function mkkey(array $perms, array $o = []): array
         'key_uid' => $c['uid'], 'key_prefix' => $c['prefix'], 'secret_hash' => api_hash_secret($c['secret']),
         'name' => $TAG . ' ' . ($o['name'] ?? 'key'), 'app_name' => 'tests',
         'status' => $o['status'] ?? 'active', 'expires_at' => $o['expires_at'] ?? null,
-        'rate_limit_per_min' => $o['rate'] ?? 600, 'created_at' => api_now(),
+        'rate_limit_per_min' => $o['rate'] ?? 600, 'ip_allowlist' => $o['allow'] ?? null, 'created_at' => api_now(),
     ]);
     $made['keys'][] = (int) $id;
     foreach (api_modules() as $mod => $def) {
@@ -178,8 +178,8 @@ function delivery_for(int $hook, int $leadId, string $type = 'lead.created'): ?a
 try {
     $all = ['leads' => ['read', 'create', 'update', 'delete'], 'blogs' => ['read', 'create', 'update', 'delete'],
             'jobs' => ['read', 'create', 'update', 'delete'], 'applications' => ['read', 'create', 'update'],
-            'users' => ['read'], 'media' => ['read'], 'reports' => ['read']];
-    [$adminId, $ADMIN] = mkkey($all, ['name' => 'full']);
+            'users' => ['read'], 'media' => ['read'], 'reports' => ['read'], 'job_publishing' => ['update']];
+    [$adminId, $ADMIN] = mkkey($all, ['name' => 'full', 'allow' => '127.0.0.1']);   // job_publishing needs an IP allowlist
 
     if (section('1. API key generation')) {
         $a = api_generate_credentials();
@@ -915,10 +915,10 @@ try {
         foreach ($spec['paths'] as $p => $methods) {
             foreach ($methods as $verb => $op) {
                 if (!in_array($verb, ['get', 'post', 'put', 'patch', 'delete'], true)) { continue; }
-                $ops[] = ['m' => strtoupper($verb), 'p' => $p, 'perm' => $op['x-required-permission'] ?? null];
+                $ops[] = ['m' => strtoupper($verb), 'p' => $p, 'perm' => $op['x-required-permission'] ?? null, 'also' => $op['x-also-requires'] ?? []];
             }
         }
-        ok('OpenAPI file lists 50 operations', count($ops) === 50, (string) count($ops));
+        ok('OpenAPI file lists 56 operations', count($ops) === 56, (string) count($ops));
         $url = function (string $p) { return str_replace(['{id}', '{slug}', '{type}'], ['99999999', 'zzt-none', 'resume'], $p); };
         $send = function (array $o, ?string $tok) use ($url) {
             return http($o['m'], $url($o['p']), $tok, in_array($o['m'], ['POST', 'PUT', 'PATCH'], true) ? '{}' : null);
@@ -926,7 +926,7 @@ try {
         $all = $m->rawQuery('SELECT 1')[0] ? api_modules() : [];
         $perms = [];
         foreach ($all as $mod => $def) { $perms[$mod] = $def['actions']; }
-        [, $fullKey] = mkkey($perms, ['name' => 'matrix-full', 'rate' => 5000]);
+        [, $fullKey] = mkkey($perms, ['name' => 'matrix-full', 'rate' => 5000, 'allow' => '127.0.0.1']);
         $needs = array_values(array_unique(array_filter(array_column($ops, 'perm'))));
         sort($needs);
         $bad = [];
@@ -943,17 +943,17 @@ try {
             [$s] = $send($o, $fullKey);
             if (in_array($s, [401, 403, 405], true) || $s >= 500) { $bad[] = "{$o['m']} {$o['p']} full=$s"; }
         }
-        ok('a fully-permitted key is never blocked by permissions on any of the 50 operations', $bad === [], implode('; ', $bad));
+        ok('a fully-permitted key is never blocked by permissions on any of the 56 operations', $bad === [], implode('; ', $bad));
         $bad = [];
         $checked = 0;
         foreach ($needs as $need) {
             [$mod, $act] = explode(':', $need);
-            [, $one] = mkkey([$mod => [$act]], ['name' => "matrix-$need", 'rate' => 5000]);
+            [, $one] = mkkey([$mod => [$act]], ['name' => "matrix-$need", 'rate' => 5000, 'allow' => '127.0.0.1']);
             foreach ($ops as $o) {
                 if ($o['perm'] === null) { continue; }
                 [$s, $j] = $send($o, $one);
                 $checked++;
-                if ($o['perm'] === $need) {
+                if ($o['perm'] === $need && !$o['also']) {   // an operation that needs a second permission is never open to a key holding only one
                     if (in_array($s, [401, 403, 405], true) || $s >= 500) { $bad[] = "{$o['m']} {$o['p']} with $need=$s"; }
                 } elseif ($s !== 403) {
                     $bad[] = "{$o['m']} {$o['p']} needs {$o['perm']} but key has only $need => $s";
